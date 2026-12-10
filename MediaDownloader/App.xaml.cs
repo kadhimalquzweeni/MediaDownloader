@@ -1,14 +1,18 @@
-﻿using System.Configuration;
-using System.Data;
 using System.Windows;
+using MediaDownloader.ViewModels;
 
-namespace MediaDownloader
+namespace MediaDownloader;
+
+public partial class App : Application
 {
-    /// <summary>
-    /// Interaction logic for App.xaml
-    /// </summary>
-    public partial class App : Application
+    protected override void OnStartup(StartupEventArgs e)
     {
-    }
+        base.OnStartup(e);
 
+        var viewModel = new MainViewModel();
+        var mainWindow = new MainWindow(viewModel);
+
+        MainWindow = mainWindow;
+        mainWindow.Show();
+    }
 }
