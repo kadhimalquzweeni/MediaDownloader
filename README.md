@@ -13,7 +13,7 @@ A Windows desktop media downloader built with C# and WPF on .NET 10. The applica
 
 The application looks for yt-dlp in this order:
 
-1. `MediaDownloader/tools/yt-dlp.exe` beside the application executable.
+1. `tools/yt-dlp.exe` in the application's output directory.
 2. `yt-dlp.exe` beside the application executable.
 3. `yt-dlp.exe` on the system `PATH`.
 
@@ -29,9 +29,10 @@ FFmpeg will also be required for merged formats and post-processing. It will be 
 - Asynchronous media metadata and format extraction using yt-dlp JSON output.
 - Cancellation support and process-tree termination.
 - Structured errors including yt-dlp's exit code and standard error output.
+- A WPF screen for entering a URL, inspecting media, viewing metadata, and selecting an available format.
 
 ## Development
 
 Open `MediaDownloader.slnx` in Visual Studio 2026 with the .NET 10 SDK installed. Build with **Ctrl+Shift+B** and run with **F5**.
 
-The downloader service is currently an application service foundation; the user interface, queue, and actual file-download workflow are being built in subsequent milestones.
+The application can currently inspect supported URLs and display available formats. The download queue, file-download workflow, progress reporting, and settings are still to come.
