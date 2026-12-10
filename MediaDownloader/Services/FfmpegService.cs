@@ -1,3 +1,4 @@
+using System.IO;
 namespace MediaDownloader.Services;
 
 /// <summary>Locates FFmpeg and FFprobe without bundling third-party executables.</summary>

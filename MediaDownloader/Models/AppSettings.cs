@@ -1,3 +1,4 @@
+using System.IO;
 namespace MediaDownloader.Models;
 
 public sealed record AppSettings
