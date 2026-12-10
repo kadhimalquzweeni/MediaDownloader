@@ -194,6 +194,7 @@ public sealed class YtDlpService
                     FormatId = formatId,
                     Extension = GetString(item, "ext"),
                     Resolution = GetString(item, "resolution") ?? GetResolution(item),
+                    Height = GetInt32(item, "height"),
                     FormatNote = GetString(item, "format_note"),
                     VideoCodec = GetString(item, "vcodec"),
                     AudioCodec = GetString(item, "acodec"),
@@ -220,7 +221,7 @@ public sealed class YtDlpService
             Formats = formats
                 .OrderByDescending(format => format.HasVideo)
                 .ThenByDescending(format => format.HasAudio)
-                .ThenByDescending(format => format.Resolution, StringComparer.OrdinalIgnoreCase)
+                .ThenByDescending(format => format.Height)
                 .ToArray()
         };
     }

@@ -5,6 +5,7 @@ public sealed record MediaFormat
     public required string FormatId { get; init; }
     public string? Extension { get; init; }
     public string? Resolution { get; init; }
+    public int? Height { get; init; }
     public string? FormatNote { get; init; }
     public string? VideoCodec { get; init; }
     public string? AudioCodec { get; init; }
