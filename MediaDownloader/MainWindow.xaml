@@ -57,6 +57,14 @@
             <Setter Property="Padding" Value="8,6" />
             <Setter Property="BorderThickness" Value="0" />
         </Style>
+        <Style TargetType="TabControl">
+            <Setter Property="Background" Value="#222731" />
+            <Setter Property="BorderBrush" Value="#343B47" />
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="#DDE3EC" />
+            <Setter Property="Padding" Value="16,8" />
+        </Style>
     </Window.Resources>
 
     <Grid Margin="26">
@@ -124,43 +132,50 @@
         </Grid>
 
         <Border Grid.Row="3" Background="#222731" BorderBrush="#343B47"
-                BorderThickness="1" CornerRadius="8" Padding="16">
+                BorderThickness="1" CornerRadius="8" Padding="12">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <DockPanel Grid.Row="0" Margin="0,0,0,10">
-                    <TextBlock Text="Download queue" FontSize="17" FontWeight="SemiBold"
-                               VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding DownloadQueue.Count, StringFormat={}{0} items}"
-                               Foreground="#A7AFBC" DockPanel.Dock="Right" VerticalAlignment="Center" />
-                </DockPanel>
-                <DataGrid Grid.Row="1" ItemsSource="{Binding DownloadQueue}"
-                          SelectedItem="{Binding SelectedDownload, Mode=TwoWay}"
-                          AlternationCount="2">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="2*" />
-                        <DataGridTextColumn Header="Format" Binding="{Binding FormatId}" Width="70" />
-                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="105" />
-                        <DataGridTemplateColumn Header="Progress" Width="150">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}"
-                                                     Height="7" Background="#111318" />
-                                        <TextBlock Text="{Binding ProgressDisplay}" Foreground="#A7AFBC"
-                                                   FontSize="10" Margin="0,3,0,0" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="Speed" Binding="{Binding Speed}" Width="100" />
-                        <DataGridTextColumn Header="ETA" Binding="{Binding Eta}" Width="75" />
-                    </DataGrid.Columns>
-                </DataGrid>
-                <DockPanel Grid.Row="2" Margin="0,12,0,0">
+                <TabControl Grid.Row="0">
+                    <TabItem Header="Download queue">
+                        <DataGrid ItemsSource="{Binding DownloadQueue}"
+                                  SelectedItem="{Binding SelectedDownload, Mode=TwoWay}"
+                                  AlternationCount="2" Margin="0,8,0,0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="2*" />
+                                <DataGridTextColumn Header="Format" Binding="{Binding FormatId}" Width="70" />
+                                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="105" />
+                                <DataGridTemplateColumn Header="Progress" Width="150">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}"
+                                                             Height="7" Background="#111318" />
+                                                <TextBlock Text="{Binding ProgressDisplay}" Foreground="#A7AFBC"
+                                                           FontSize="10" Margin="0,3,0,0" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Speed" Binding="{Binding Speed}" Width="100" />
+                                <DataGridTextColumn Header="ETA" Binding="{Binding Eta}" Width="75" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </TabItem>
+                    <TabItem Header="History">
+                        <DataGrid ItemsSource="{Binding DownloadHistory}" AlternationCount="2" Margin="0,8,0,0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Completed" Binding="{Binding CompletedAt, StringFormat={}{0:dd MMM yyyy HH:mm}}" Width="150" />
+                                <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="2*" />
+                                <DataGridTextColumn Header="Format" Binding="{Binding FormatId}" Width="80" />
+                                <DataGridTextColumn Header="Saved file" Binding="{Binding FilePath}" Width="3*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </TabItem>
+                </TabControl>
+                <DockPanel Grid.Row="1" Margin="0,12,0,0">
                     <TextBlock Text="{Binding SelectedDownload.ErrorMessage}" Foreground="#FF7777"
                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
@@ -193,6 +208,8 @@
                 </ProgressBar>
                 <TextBlock Text="{Binding StatusMessage}" Foreground="#A7AFBC"
                            VerticalAlignment="Center" />
+                <TextBlock Text="{Binding FfmpegStatusMessage}" Foreground="#7F8998"
+                           Margin="18,0,0,0" VerticalAlignment="Center" />
             </StackPanel>
         </DockPanel>
     </Grid>

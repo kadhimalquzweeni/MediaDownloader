@@ -11,8 +11,15 @@ public partial class App : Application
         base.OnStartup(e);
 
         var ytDlpService = new YtDlpService();
-        var downloadService = new YtDlpDownloadService(ytDlpService);
-        var viewModel = new MainViewModel(ytDlpService, downloadService);
+        var ffmpegService = new FfmpegService();
+        var downloadService = new YtDlpDownloadService(ytDlpService, ffmpegService);
+        var viewModel = new MainViewModel(
+            ytDlpService,
+            downloadService,
+            new AppSettingsService(),
+            new DownloadHistoryService(),
+            ffmpegService);
+
         var mainWindow = new MainWindow(viewModel);
         MainWindow = mainWindow;
         mainWindow.Show();

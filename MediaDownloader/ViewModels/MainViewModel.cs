@@ -10,16 +10,31 @@ public partial class MainViewModel : ObservableObject
 {
     private readonly YtDlpService _ytDlpService;
     private readonly YtDlpDownloadService _downloadService;
+    private readonly AppSettingsService _settingsService;
+    private readonly DownloadHistoryService _historyService;
     private readonly Dictionary<Guid, CancellationTokenSource> _activeDownloads = [];
     private bool _queueRunning;
 
-    public MainViewModel(YtDlpService ytDlpService, YtDlpDownloadService downloadService)
+    public MainViewModel(
+        YtDlpService ytDlpService,
+        YtDlpDownloadService downloadService,
+        AppSettingsService settingsService,
+        DownloadHistoryService historyService,
+        FfmpegService ffmpegService)
     {
         _ytDlpService = ytDlpService;
         _downloadService = downloadService;
-        OutputDirectory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),
-            "MediaDownloader");
+        _settingsService = settingsService;
+        _historyService = historyService;
+
+        OutputDirectory = _settingsService.Load().OutputDirectory;
+        foreach (var entry in _historyService.Load())
+            DownloadHistory.Add(entry);
+
+        FfmpegStatusMessage = ffmpegService.TryGetFfmpegPath(out _)
+            ? "FFmpeg available"
+            : "FFmpeg not found — separate audio/video formats need FFmpeg";
+
         StatusMessage = _ytDlpService.TryGetExecutablePath(out _)
             ? "Ready. Paste a media URL to inspect it."
             : "yt-dlp was not found. Add yt-dlp.exe to the application's tools folder or PATH.";
@@ -33,6 +48,9 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private string statusMessage = "Ready";
+
+    [ObservableProperty]
+    private string ffmpegStatusMessage = string.Empty;
 
     [ObservableProperty]
     private string? errorMessage;
@@ -53,9 +71,17 @@ public partial class MainViewModel : ObservableObject
     private DownloadItem? selectedDownload;
 
     public ObservableCollection<DownloadItem> DownloadQueue { get; } = [];
+    public ObservableCollection<DownloadHistoryEntry> DownloadHistory { get; } = [];
 
     partial void OnMediaChanged(MediaMetadata? value) => EnqueueDownloadCommand.NotifyCanExecuteChanged();
     partial void OnSelectedFormatChanged(MediaFormat? value) => EnqueueDownloadCommand.NotifyCanExecuteChanged();
+    partial void OnOutputDirectoryChanged(string value)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+            _ = _settingsService.SaveAsync(new AppSettings { OutputDirectory = value });
+        EnqueueDownloadCommand.NotifyCanExecuteChanged();
+    }
+
     partial void OnSelectedDownloadChanged(DownloadItem? value)
     {
         CancelSelectedDownloadCommand.NotifyCanExecuteChanged();
@@ -112,15 +138,11 @@ public partial class MainViewModel : ObservableObject
             return;
 
         var format = SelectedFormat;
-        var selector = format.HasVideo && !format.HasAudio
-            ? $"{format.FormatId}+bestaudio/best"
-            : format.FormatId;
-
         var item = new DownloadItem(
             Media.WebpageUrl ?? MediaUrl,
             Media.Title,
             format.FormatId,
-            selector);
+            DownloadFormatSelector.Build(format));
 
         DownloadQueue.Add(item);
         SelectedDownload = item;
@@ -167,6 +189,17 @@ public partial class MainViewModel : ObservableObject
                     item.Status = "Completed";
                     item.Speed = "—";
                     item.Eta = "—";
+                    var historyEntry = new DownloadHistoryEntry(
+                        item.Title, item.Url, item.FormatId, item.FilePath, DateTimeOffset.Now);
+                    DownloadHistory.Insert(0, historyEntry);
+                    try
+                    {
+                        await _historyService.AddAsync(historyEntry);
+                    }
+                    catch (Exception exception)
+                    {
+                        item.ErrorMessage = $"Downloaded, but history could not be saved: {exception.Message}";
+                    }
                     StatusMessage = $"Completed: {item.Title}";
                 }
                 catch (OperationCanceledException)

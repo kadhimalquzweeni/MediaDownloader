@@ -9,10 +9,12 @@ namespace MediaDownloader.Services;
 public sealed class YtDlpDownloadService
 {
     private readonly YtDlpService _ytDlpService;
+    private readonly FfmpegService _ffmpegService;
 
-    public YtDlpDownloadService(YtDlpService ytDlpService)
+    public YtDlpDownloadService(YtDlpService ytDlpService, FfmpegService ffmpegService)
     {
         _ytDlpService = ytDlpService;
+        _ffmpegService = ffmpegService;
     }
 
     public async Task<string?> DownloadAsync(
@@ -32,6 +34,10 @@ public sealed class YtDlpDownloadService
         if (!_ytDlpService.TryGetExecutablePath(out var executablePath) || executablePath is null)
             throw new YtDlpException("yt-dlp was not found. Place yt-dlp.exe in the application's tools folder or add it to PATH.");
 
+        var hasFfmpeg = _ffmpegService.TryGetFfmpegPath(out var ffmpegPath);
+        if (DownloadFormatSelector.RequiresFfmpeg(request.FormatSelector) && !hasFfmpeg)
+            throw new YtDlpException("This format needs FFmpeg to combine separate video and audio streams. Install FFmpeg, add it to PATH, or place it in the application's tools/ffmpeg folder.");
+
         var startInfo = new ProcessStartInfo
         {
             FileName = executablePath,
@@ -42,8 +48,8 @@ public sealed class YtDlpDownloadService
             WorkingDirectory = request.OutputDirectory
         };
 
-        string[] arguments =
-        [
+        var arguments = new List<string>
+        {
             "--newline",
             "--no-warnings",
             "--no-playlist",
@@ -57,10 +63,16 @@ public sealed class YtDlpDownloadService
             "--paths",
             request.OutputDirectory,
             "--output",
-            "%(title).200B [%(id)s].%(ext)s",
-            uri.AbsoluteUri
-        ];
+            "%(title).200B [%(id)s].%(ext)s"
+        };
 
+        if (hasFfmpeg && ffmpegPath is not null)
+        {
+            arguments.Add("--ffmpeg-location");
+            arguments.Add(ffmpegPath);
+        }
+
+        arguments.Add(uri.AbsoluteUri);
         foreach (var argument in arguments)
             startInfo.ArgumentList.Add(argument);
 
@@ -121,10 +133,8 @@ public sealed class YtDlpDownloadService
                 if (!process.HasExited)
                     process.Kill(entireProcessTree: true);
             }
-            catch (InvalidOperationException)
-            {
-                // The process exited between the check and the kill.
-            }
+            catch (InvalidOperationException) { }
+            catch (Win32Exception) { }
 
             await process.WaitForExitAsync(CancellationToken.None);
             await Task.WhenAll(stdoutTask, stderrTask);

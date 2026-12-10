@@ -7,7 +7,7 @@ A Windows desktop media downloader built with C# and WPF on .NET 10. The applica
 - Windows 10 or later
 - .NET 10 Desktop Runtime (for framework-dependent builds)
 - yt-dlp (required)
-- FFmpeg (recommended for merging separate audio/video streams and post-processing)
+- FFmpeg (required for merging separate video/audio streams; recommended for post-processing)
 
 ## yt-dlp setup
 
@@ -17,19 +17,23 @@ The application looks for yt-dlp in this order:
 2. `yt-dlp.exe` beside the application executable.
 3. `yt-dlp.exe` on the system `PATH`.
 
-Download the current Windows executable from the official [yt-dlp releases](https://github.com/yt-dlp/yt-dlp/releases) and place it in `MediaDownloader/tools/yt-dlp.exe` in the repository. The project copies files from this directory to build and publish output automatically. The executable is intentionally not committed to this repository.
+Download the current Windows executable from the official [yt-dlp releases](https://github.com/yt-dlp/yt-dlp/releases) and place it in `MediaDownloader/tools/yt-dlp.exe`. The executable is copied to build and publish output automatically and is intentionally not committed to this repository.
 
-FFmpeg is needed when yt-dlp must merge separate video and audio streams. Install FFmpeg and ensure `ffmpeg.exe` and `ffprobe.exe` are available on `PATH`, or place them alongside yt-dlp.
+## FFmpeg setup
 
-## Current implementation
+The application detects FFmpeg in `tools/ffmpeg/ffmpeg.exe`, `tools/ffmpeg.exe`, or on `PATH`. Place a Windows FFmpeg build in the first location or add its executable directory to PATH. FFmpeg is required when a chosen video format needs a separate audio stream merged into it.
 
-- WPF application using MVVM and CommunityToolkit.Mvvm.
-- yt-dlp executable discovery and metadata/format inspection.
+## Features
+
+- WPF desktop interface using MVVM and CommunityToolkit.Mvvm.
+- yt-dlp executable discovery and asynchronous media/format inspection.
 - Download queue with sequential processing of multiple jobs.
-- Format selection, including automatic best-audio pairing for video-only formats.
+- Format selection, including best-audio pairing for video-only formats.
 - Live progress percentage, transfer speed and ETA.
-- Per-item cancellation, retry and removal.
-- Configurable output directory.
+- Per-download cancellation, retry and removal.
+- Configurable, persisted output directory.
+- FFmpeg detection and automatic hand-off to yt-dlp for merging.
+- Persistent download history (last 500 completed downloads).
 - Structured error reporting and process-tree cancellation.
 - Windows GitHub Actions build workflow.
 
@@ -37,4 +41,4 @@ FFmpeg is needed when yt-dlp must merge separate video and audio streams. Instal
 
 Open `MediaDownloader.slnx` in Visual Studio 2026 with the .NET 10 SDK installed. Build with **Ctrl+Shift+B** and run with **F5**.
 
-The default download directory is the current user's Videos folder under `MediaDownloader`. The folder can be changed in the application before adding a job to the queue.
+The default download directory is the current user's Videos folder under `MediaDownloader`. Settings and download history are stored in the user's local application data directory.
