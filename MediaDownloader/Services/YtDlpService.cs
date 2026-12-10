@@ -232,8 +232,7 @@ public sealed class YtDlpService
         if (height is null)
             return null;
 
-        var width = GetInt32(element, "width");
-        return width is null ? $"{height}p" : $"{height}p";
+        return $"{height}p";
     }
 
     private static string? GetString(JsonElement element, string propertyName)

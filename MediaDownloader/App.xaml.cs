@@ -1,4 +1,5 @@
 using System.Windows;
+using MediaDownloader.Services;
 using MediaDownloader.ViewModels;
 
 namespace MediaDownloader;
@@ -9,7 +10,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        var viewModel = new MainViewModel();
+        var viewModel = new MainViewModel(new YtDlpService());
         var mainWindow = new MainWindow(viewModel);
 
         MainWindow = mainWindow;
