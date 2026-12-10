@@ -17,7 +17,7 @@ The application looks for yt-dlp in this order:
 2. `yt-dlp.exe` beside the application executable.
 3. `yt-dlp.exe` on the system `PATH`.
 
-Download the current Windows executable from the official [yt-dlp releases](https://github.com/yt-dlp/yt-dlp/releases) and place it in the application's `tools` directory. The executable is intentionally not committed to this repository; users should obtain it from the official project.
+Download the current Windows executable from the official [yt-dlp releases](https://github.com/yt-dlp/yt-dlp/releases) and place it in `MediaDownloader/tools/yt-dlp.exe` in the repository. The project copies files from this directory to the build and publish output automatically. The executable is intentionally not committed to this repository; users should obtain it from the official project.
 
 FFmpeg will also be required for merged formats and post-processing. It will be detected/configured as part of the download implementation.
 
