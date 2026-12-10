@@ -10,9 +10,10 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        var viewModel = new MainViewModel(new YtDlpService());
+        var ytDlpService = new YtDlpService();
+        var downloadService = new YtDlpDownloadService(ytDlpService);
+        var viewModel = new MainViewModel(ytDlpService, downloadService);
         var mainWindow = new MainWindow(viewModel);
-
         MainWindow = mainWindow;
         mainWindow.Show();
     }

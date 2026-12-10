@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MediaDownloader.Models;
@@ -8,10 +9,17 @@ namespace MediaDownloader.ViewModels;
 public partial class MainViewModel : ObservableObject
 {
     private readonly YtDlpService _ytDlpService;
+    private readonly YtDlpDownloadService _downloadService;
+    private readonly Dictionary<Guid, CancellationTokenSource> _activeDownloads = [];
+    private bool _queueRunning;
 
-    public MainViewModel(YtDlpService ytDlpService)
+    public MainViewModel(YtDlpService ytDlpService, YtDlpDownloadService downloadService)
     {
         _ytDlpService = ytDlpService;
+        _downloadService = downloadService;
+        OutputDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),
+            "MediaDownloader");
         StatusMessage = _ytDlpService.TryGetExecutablePath(out _)
             ? "Ready. Paste a media URL to inspect it."
             : "yt-dlp was not found. Add yt-dlp.exe to the application's tools folder or PATH.";
@@ -37,6 +45,23 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private MediaFormat? selectedFormat;
+
+    [ObservableProperty]
+    private string outputDirectory;
+
+    [ObservableProperty]
+    private DownloadItem? selectedDownload;
+
+    public ObservableCollection<DownloadItem> DownloadQueue { get; } = [];
+
+    partial void OnMediaChanged(MediaMetadata? value) => EnqueueDownloadCommand.NotifyCanExecuteChanged();
+    partial void OnSelectedFormatChanged(MediaFormat? value) => EnqueueDownloadCommand.NotifyCanExecuteChanged();
+    partial void OnSelectedDownloadChanged(DownloadItem? value)
+    {
+        CancelSelectedDownloadCommand.NotifyCanExecuteChanged();
+        RetrySelectedDownloadCommand.NotifyCanExecuteChanged();
+        RemoveSelectedDownloadCommand.NotifyCanExecuteChanged();
+    }
 
     [RelayCommand(IncludeCancelCommand = true)]
     private async Task InspectMediaAsync(CancellationToken cancellationToken)
@@ -74,5 +99,155 @@ public partial class MainViewModel : ObservableObject
         {
             IsBusy = false;
         }
+    }
+
+    private bool CanEnqueueDownload() =>
+        Media is not null && SelectedFormat is not null &&
+        !string.IsNullOrWhiteSpace(OutputDirectory) && !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanEnqueueDownload))]
+    private void EnqueueDownload()
+    {
+        if (Media is null || SelectedFormat is null)
+            return;
+
+        var format = SelectedFormat;
+        var selector = format.HasVideo && !format.HasAudio
+            ? $"{format.FormatId}+bestaudio/best"
+            : format.FormatId;
+
+        var item = new DownloadItem(
+            Media.WebpageUrl ?? MediaUrl,
+            Media.Title,
+            format.FormatId,
+            selector);
+
+        DownloadQueue.Add(item);
+        SelectedDownload = item;
+        StatusMessage = $"Added “{item.Title}” to the download queue.";
+        _ = ProcessQueueAsync();
+    }
+
+    private async Task ProcessQueueAsync()
+    {
+        if (_queueRunning)
+            return;
+
+        _queueRunning = true;
+        try
+        {
+            while (DownloadQueue.FirstOrDefault(item => item.Status == "Queued") is { } item)
+            {
+                using var cancellation = new CancellationTokenSource();
+                _activeDownloads[item.Id] = cancellation;
+                item.Status = "Downloading";
+                item.ErrorMessage = null;
+                item.Speed = "—";
+                item.Eta = "—";
+
+                var progress = new Progress<DownloadProgress>(value =>
+                {
+                    if (value.Percentage is double percentage)
+                        item.Progress = Math.Clamp(percentage, 0, 100);
+                    item.Speed = value.Speed;
+                    item.Eta = value.Eta;
+                    if (!string.IsNullOrWhiteSpace(value.FilePath))
+                        item.FilePath = value.FilePath;
+                });
+
+                try
+                {
+                    var path = await _downloadService.DownloadAsync(
+                        new DownloadRequest(item.Url, item.FormatSelector, OutputDirectory),
+                        progress,
+                        cancellation.Token);
+
+                    item.FilePath = path ?? item.FilePath;
+                    item.Progress = 100;
+                    item.Status = "Completed";
+                    item.Speed = "—";
+                    item.Eta = "—";
+                    StatusMessage = $"Completed: {item.Title}";
+                }
+                catch (OperationCanceledException)
+                {
+                    item.Status = "Cancelled";
+                    item.Speed = "—";
+                    item.Eta = "—";
+                    StatusMessage = $"Cancelled: {item.Title}";
+                }
+                catch (Exception exception)
+                {
+                    item.Status = "Failed";
+                    item.ErrorMessage = exception.Message;
+                    item.Speed = "—";
+                    item.Eta = "—";
+                    StatusMessage = $"Download failed: {item.Title}";
+                }
+                finally
+                {
+                    _activeDownloads.Remove(item.Id);
+                }
+            }
+        }
+        finally
+        {
+            _queueRunning = false;
+            if (DownloadQueue.Any(item => item.Status == "Queued"))
+                _ = ProcessQueueAsync();
+        }
+    }
+
+    private bool CanCancelSelectedDownload() =>
+        SelectedDownload is not null &&
+        (SelectedDownload.Status == "Queued" || SelectedDownload.Status == "Downloading");
+
+    [RelayCommand(CanExecute = nameof(CanCancelSelectedDownload))]
+    private void CancelSelectedDownload()
+    {
+        if (SelectedDownload is not { } item)
+            return;
+
+        if (_activeDownloads.TryGetValue(item.Id, out var cancellation))
+            cancellation.Cancel();
+        else if (item.Status == "Queued")
+            item.Status = "Cancelled";
+
+        CancelSelectedDownloadCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanRetrySelectedDownload() => SelectedDownload?.CanRetry == true;
+
+    [RelayCommand(CanExecute = nameof(CanRetrySelectedDownload))]
+    private void RetrySelectedDownload()
+    {
+        if (SelectedDownload is not { CanRetry: true } item)
+            return;
+
+        item.Progress = 0;
+        item.ErrorMessage = null;
+        item.FilePath = null;
+        item.Status = "Queued";
+        EnsureQueueRunning();
+    }
+
+    private void EnsureQueueRunning()
+    {
+        if (!_queueRunning)
+            _ = ProcessQueueAsync();
+    }
+
+    private bool CanRemoveSelectedDownload() =>
+        SelectedDownload is not null &&
+        SelectedDownload.Status != "Downloading";
+
+    [RelayCommand(CanExecute = nameof(CanRemoveSelectedDownload))]
+    private void RemoveSelectedDownload()
+    {
+        if (SelectedDownload is not { } item || item.Status == "Downloading")
+            return;
+
+        DownloadQueue.Remove(item);
+        SelectedDownload = null;
     }
 }
