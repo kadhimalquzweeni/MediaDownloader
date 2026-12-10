@@ -44,3 +44,4 @@ public sealed class AppSettingsService
             _gate.Release();
         }
     }
+}
