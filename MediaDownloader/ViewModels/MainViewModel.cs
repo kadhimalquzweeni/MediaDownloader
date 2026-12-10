@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MediaDownloader.Models;
+using Microsoft.Win32;
 using MediaDownloader.Services;
 
 namespace MediaDownloader.ViewModels;
@@ -151,6 +152,23 @@ public partial class MainViewModel : ObservableObject
         {
             IsBusy = false;
         }
+    }
+
+    [RelayCommand]
+    private void BrowseOutputDirectory()
+    {
+        var initialDirectory = Directory.Exists(OutputDirectory)
+            ? OutputDirectory
+            : Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
+
+        var dialog = new OpenFolderDialog
+        {
+            Title = "Choose download folder",
+            InitialDirectory = initialDirectory
+        };
+
+        if (dialog.ShowDialog() == true)
+            OutputDirectory = dialog.FolderName;
     }
 
     [RelayCommand]
