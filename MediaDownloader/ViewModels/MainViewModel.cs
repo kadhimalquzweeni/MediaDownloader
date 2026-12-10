@@ -14,6 +14,7 @@ public partial class MainViewModel : ObservableObject
     private readonly YtDlpDownloadService _downloadService;
     private readonly AppSettingsService _settingsService;
     private readonly DownloadHistoryService _historyService;
+    private readonly AppLogService _logService;
     private readonly Dictionary<Guid, CancellationTokenSource> _activeDownloads = [];
     private bool _queueRunning;
     private DownloadItem? _observedSelectedDownload;
@@ -23,12 +24,14 @@ public partial class MainViewModel : ObservableObject
         YtDlpDownloadService downloadService,
         AppSettingsService settingsService,
         DownloadHistoryService historyService,
-        FfmpegService ffmpegService)
+        FfmpegService ffmpegService,
+        AppLogService logService)
     {
         _ytDlpService = ytDlpService;
         _downloadService = downloadService;
         _settingsService = settingsService;
         _historyService = historyService;
+        _logService = logService;
 
         OutputDirectory = _settingsService.Load().OutputDirectory;
         foreach (var entry in _historyService.Load())
@@ -54,6 +57,9 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private string ffmpegStatusMessage = string.Empty;
+
+    [ObservableProperty]
+    private string ytDlpVersionMessage = "yt-dlp version not checked";
 
     [ObservableProperty]
     private string? errorMessage;
@@ -125,6 +131,7 @@ public partial class MainViewModel : ObservableObject
         try
         {
             Media = await _ytDlpService.GetMediaInfoAsync(MediaUrl, cancellationToken);
+            await _logService.WriteAsync("INFO", "Media inspection completed successfully.");
             SelectedFormat = Media.Formats.FirstOrDefault();
             StatusMessage = Media.Formats.Count == 0
                 ? "Media found, but yt-dlp did not report any selectable formats."
@@ -138,10 +145,28 @@ public partial class MainViewModel : ObservableObject
         {
             ErrorMessage = exception.Message;
             StatusMessage = "Could not inspect this URL.";
+            await _logService.WriteAsync("ERROR", "Media inspection failed.", exception);
         }
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task CheckYtDlpVersionAsync()
+    {
+        YtDlpVersionMessage = "Checking yt-dlp…";
+        try
+        {
+            var version = await _ytDlpService.GetVersionAsync();
+            YtDlpVersionMessage = $"yt-dlp {version}";
+            await _logService.WriteAsync("INFO", $"Detected yt-dlp version {version}.");
+        }
+        catch (Exception exception)
+        {
+            YtDlpVersionMessage = "yt-dlp unavailable";
+            await _logService.WriteAsync("ERROR", "Could not read the yt-dlp version.", exception);
         }
     }
 
@@ -163,6 +188,7 @@ public partial class MainViewModel : ObservableObject
             DownloadFormatSelector.Build(format));
 
         DownloadQueue.Add(item);
+        _ = _logService.WriteAsync("INFO", $"Queued download: {item.Title} (format {item.FormatId}).");
         SelectedDownload = item;
         StatusMessage = $"Added “{item.Title}” to the download queue.";
         _ = ProcessQueueAsync();
@@ -181,6 +207,7 @@ public partial class MainViewModel : ObservableObject
                 using var cancellation = new CancellationTokenSource();
                 _activeDownloads[item.Id] = cancellation;
                 item.Status = "Downloading";
+                await _logService.WriteAsync("INFO", $"Download started: {item.Title} (format {item.FormatId}).");
                 item.ErrorMessage = null;
                 item.Speed = "—";
                 item.Eta = "—";
@@ -219,6 +246,7 @@ public partial class MainViewModel : ObservableObject
                         item.ErrorMessage = $"Downloaded, but history could not be saved: {exception.Message}";
                     }
                     StatusMessage = $"Completed: {item.Title}";
+                    await _logService.WriteAsync("INFO", $"Download completed: {item.Title}.");
                 }
                 catch (OperationCanceledException)
                 {
@@ -226,6 +254,7 @@ public partial class MainViewModel : ObservableObject
                     item.Speed = "—";
                     item.Eta = "—";
                     StatusMessage = $"Cancelled: {item.Title}";
+                    await _logService.WriteAsync("INFO", $"Download cancelled: {item.Title}.");
                 }
                 catch (Exception exception)
                 {
@@ -234,6 +263,7 @@ public partial class MainViewModel : ObservableObject
                     item.Speed = "—";
                     item.Eta = "—";
                     StatusMessage = $"Download failed: {item.Title}";
+                    await _logService.WriteAsync("ERROR", $"Download failed: {item.Title}.", exception);
                 }
                 finally
                 {

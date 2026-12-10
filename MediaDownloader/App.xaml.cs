@@ -18,7 +18,8 @@ public partial class App : Application
             downloadService,
             new AppSettingsService(),
             new DownloadHistoryService(),
-            ffmpegService);
+            ffmpegService,
+            new AppLogService());
 
         var mainWindow = new MainWindow(viewModel);
         MainWindow = mainWindow;

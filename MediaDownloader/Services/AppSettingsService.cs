@@ -6,6 +6,7 @@ namespace MediaDownloader.Services;
 
 public sealed class AppSettingsService
 {
+    private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly string _settingsPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "MediaDownloader",
@@ -28,6 +29,7 @@ public sealed class AppSettingsService
 
     public async Task SaveAsync(AppSettings settings)
     {
+        await _gate.WaitAsync();
         try
         {
             var directory = Path.GetDirectoryName(_settingsPath)!;
@@ -37,5 +39,8 @@ public sealed class AppSettingsService
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
+        finally
+        {
+            _gate.Release();
+        }
     }
-}

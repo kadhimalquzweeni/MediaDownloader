@@ -34,6 +34,7 @@ The application detects FFmpeg in `tools/ffmpeg/ffmpeg.exe`, `tools/ffmpeg.exe`,
 - Configurable, persisted output directory.
 - FFmpeg detection and automatic hand-off to yt-dlp for merging.
 - Persistent download history (last 500 completed downloads).
+- Local diagnostic logs and an in-app yt-dlp version check.
 - Structured error reporting and process-tree cancellation.
 - Windows GitHub Actions build workflow.
 
