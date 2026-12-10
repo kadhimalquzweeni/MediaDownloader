@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.IO;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -15,6 +16,7 @@ public partial class MainViewModel : ObservableObject
     private readonly DownloadHistoryService _historyService;
     private readonly Dictionary<Guid, CancellationTokenSource> _activeDownloads = [];
     private bool _queueRunning;
+    private DownloadItem? _observedSelectedDownload;
 
     public MainViewModel(
         YtDlpService ytDlpService,
@@ -84,6 +86,21 @@ public partial class MainViewModel : ObservableObject
     }
 
     partial void OnSelectedDownloadChanged(DownloadItem? value)
+    {
+        if (_observedSelectedDownload is not null)
+            _observedSelectedDownload.PropertyChanged -= OnSelectedDownloadPropertyChanged;
+
+        _observedSelectedDownload = value;
+        if (_observedSelectedDownload is not null)
+            _observedSelectedDownload.PropertyChanged += OnSelectedDownloadPropertyChanged;
+
+        NotifySelectedDownloadCommands();
+    }
+
+    private void OnSelectedDownloadPropertyChanged(object? sender, PropertyChangedEventArgs e) =>
+        NotifySelectedDownloadCommands();
+
+    private void NotifySelectedDownloadCommands()
     {
         CancelSelectedDownloadCommand.NotifyCanExecuteChanged();
         RetrySelectedDownloadCommand.NotifyCanExecuteChanged();
