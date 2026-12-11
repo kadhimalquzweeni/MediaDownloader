@@ -1,12 +1,14 @@
 using System.Windows;
+using MediaDownloader.ViewModels;
 
 namespace MediaDownloader;
 
 public partial class MainWindow : Window
 {
-    public MainWindow()
+    public MainWindow(MainViewModel viewModel)
     {
         InitializeComponent();
+        DataContext = viewModel;
     }
 
     private void ShowHome_Click(object sender, RoutedEventArgs e) => MainContentTabs.SelectedIndex = 0;
