@@ -33,7 +33,7 @@ public sealed class YtDlpDownloadService
         if (!_ytDlpService.TryGetExecutablePath(out var executablePath) || executablePath is null)
             throw new YtDlpException("yt-dlp was not found. Place yt-dlp.exe in the application's tools folder or add it to PATH.");
 
-        var requiresMerge = request.FormatSelector.Contains('+', StringComparison.Ordinal);
+        var requiresMerge = request.FormatSelector.Contains('+');
         var ffmpegPath = requiresMerge ? FindFfmpegPath() : null;
         if (requiresMerge && ffmpegPath is null)
             throw new YtDlpException(
