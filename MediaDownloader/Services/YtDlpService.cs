@@ -224,6 +224,9 @@ public sealed class YtDlpService
                 // combined video/audio formats and direct audio-only formats.
                 .Where(format => format.HasAudio && (format.IsCombinedVideo || format.IsAudioOnly))
                 .OrderByDescending(format => format.IsCombinedVideo)
+                // Prefer native MP4 video streams, without converting other formats.
+                .ThenByDescending(format => format.IsCombinedVideo &&
+                    string.Equals(format.Extension, "mp4", StringComparison.OrdinalIgnoreCase))
                 .ThenByDescending(format => format.Height ?? 0)
                 .ThenByDescending(format => format.BitrateKbps ?? 0)
                 .ThenByDescending(format => format.FileSizeBytes ?? 0)
