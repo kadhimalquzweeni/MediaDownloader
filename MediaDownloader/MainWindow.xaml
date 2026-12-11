@@ -474,21 +474,7 @@
                                Foreground="#9298A5" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right"
-                            VerticalAlignment="Center">
-                    <ProgressBar Width="62" Height="5" IsIndeterminate="True"
-                                 Margin="0,0,9,0">
-                        <ProgressBar.Style>
-                            <Style TargetType="{x:Type ProgressBar}">
-                                <Setter Property="Visibility" Value="Visible"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsBusy}" Value="False">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ProgressBar.Style>
-                    </ProgressBar>
-                </StackPanel>
+                            VerticalAlignment="Center"/>
             </DockPanel>
         </Border>
     </Grid>
