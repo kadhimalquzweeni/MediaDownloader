@@ -31,11 +31,14 @@ Video-only streams are excluded from the format list. The application does not m
 
 - WPF desktop interface using MVVM and CommunityToolkit.Mvvm.
 - yt-dlp executable discovery and asynchronous media/format inspection.
-- Format filtering to show only combined video/audio and direct audio-only formats.
+- Format list labels Video and Audio formats and displays resolution, extension, frame rate, audio bitrate and available file size.
+- Prefers the highest-resolution combined video format, then higher-bitrate audio formats.
 - Download queue with sequential processing of multiple jobs.
+- yt-dlp retries temporary network, extractor, fragment and file-access failures.
 - Live progress percentage, transfer speed and ETA.
-- Per-download cancellation, retry and removal.
+- Per-download cancellation, manual retry and removal.
 - Configurable, persisted output directory.
+- Completed downloads are checked against the reported output file path before being marked successful.
 - Persistent download history (last 500 completed downloads).
 - Local diagnostic logs and an in-app yt-dlp version check.
 - Structured error reporting and process-tree cancellation.

@@ -54,6 +54,11 @@ public sealed class YtDlpDownloadService
             "--no-warnings",
             "--no-playlist",
             "--progress",
+            // Let yt-dlp retry temporary network, extractor and fragment failures.
+            "--retries", "3",
+            "--fragment-retries", "3",
+            "--extractor-retries", "2",
+            "--file-access-retries", "2",
             "--progress-template",
             "download:MD_PROGRESS:%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s",
             "--print",
@@ -149,8 +154,17 @@ public sealed class YtDlpDownloadService
                 string.Join(Environment.NewLine, errorLines));
         }
 
-        progress?.Report(new DownloadProgress(100, "—", "00:00", outputPath));
-        return outputPath;
+        if (string.IsNullOrWhiteSpace(outputPath))
+            throw new YtDlpException(
+                "yt-dlp completed but did not report the saved file path. Check the download log and output folder.");
+
+        var fullOutputPath = Path.GetFullPath(outputPath, request.OutputDirectory);
+        if (!File.Exists(fullOutputPath))
+            throw new YtDlpException(
+                $"yt-dlp reported a completed download, but the file could not be found: {fullOutputPath}");
+
+        progress?.Report(new DownloadProgress(100, "—", "00:00", fullOutputPath));
+        return fullOutputPath;
     }
 
     private static string Clean(string value) =>

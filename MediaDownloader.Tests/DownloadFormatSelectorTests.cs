@@ -60,4 +60,37 @@ public sealed class DownloadFormatSelectorTests
 
         Assert.Throws<ArgumentException>(() => DownloadFormatSelector.Build(format));
     }
+
+    [Fact]
+    public void VideoFormatDisplayIncludesCategoryResolutionAndSize()
+    {
+        var format = new MediaFormat
+        {
+            FormatId = "18",
+            VideoCodec = "avc1",
+            AudioCodec = "mp4a",
+            Resolution = "720p",
+            FileSizeBytes = 1_572_864
+        };
+
+        Assert.Contains("Video", format.DisplayName);
+        Assert.Contains("720p", format.DisplayName);
+        Assert.Contains("1.5 MB", format.DisplayName);
+    }
+
+    [Fact]
+    public void AudioFormatDisplayIncludesCategoryAndBitrate()
+    {
+        var format = new MediaFormat
+        {
+            FormatId = "140",
+            VideoCodec = "none",
+            AudioCodec = "mp4a",
+            Extension = "m4a",
+            BitrateKbps = 128
+        };
+
+        Assert.Contains("Audio", format.DisplayName);
+        Assert.Contains("128 kbps", format.DisplayName);
+    }
 }

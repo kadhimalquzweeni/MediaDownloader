@@ -220,10 +220,13 @@ public sealed class YtDlpService
             WebpageUrl = GetString(root, "webpage_url") ?? requestedUrl,
             DurationSeconds = GetDouble(root, "duration"),
             Formats = formats
-                .Where(format => format.HasAudio)
-                .OrderByDescending(format => format.HasVideo)
-                .ThenByDescending(format => format.HasAudio)
-                .ThenByDescending(format => format.Height)
+                // A format is selectable only when it contains audio. This keeps
+                // combined video/audio formats and direct audio-only formats.
+                .Where(format => format.HasAudio && (format.IsCombinedVideo || format.IsAudioOnly))
+                .OrderByDescending(format => format.IsCombinedVideo)
+                .ThenByDescending(format => format.Height ?? 0)
+                .ThenByDescending(format => format.BitrateKbps ?? 0)
+                .ThenByDescending(format => format.FileSizeBytes ?? 0)
                 .ToArray()
         };
     }
