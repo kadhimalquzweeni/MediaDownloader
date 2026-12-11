@@ -20,7 +20,7 @@ public sealed class DownloadFormatSelectorTests
     }
 
     [Fact]
-    public void VideoOnlyFormatIsRejected()
+    public void VideoOnlyFormatIsCombinedWithBestAudio()
     {
         var format = new MediaFormat
         {
@@ -29,10 +29,23 @@ public sealed class DownloadFormatSelectorTests
             AudioCodec = "none"
         };
 
-        var exception = Assert.Throws<ArgumentException>(
-            () => DownloadFormatSelector.Build(format));
+        Assert.Equal("137+bestaudio/best", DownloadFormatSelector.Build(format));
+    }
 
-        Assert.Contains("already contain audio", exception.Message);
+    [Fact]
+    public void VideoOnlyFormatDisplayExplainsAudioMerge()
+    {
+        var format = new MediaFormat
+        {
+            FormatId = "137",
+            Extension = "mp4",
+            VideoCodec = "avc1",
+            AudioCodec = "none",
+            Resolution = "1080p"
+        };
+
+        Assert.Contains("Video", format.DisplayName);
+        Assert.Contains("Audio merged to MP4", format.DisplayName);
     }
 
     [Fact]

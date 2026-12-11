@@ -220,12 +220,12 @@ public sealed class YtDlpService
             WebpageUrl = GetString(root, "webpage_url") ?? requestedUrl,
             DurationSeconds = GetDouble(root, "duration"),
             Formats = formats
-                // A format is selectable only when it contains audio. This keeps
-                // combined video/audio formats and direct audio-only formats.
-                .Where(format => format.HasAudio && (format.IsCombinedVideo || format.IsAudioOnly))
-                .OrderByDescending(format => format.IsCombinedVideo)
-                // Prefer native MP4 video streams, without converting other formats.
-                .ThenByDescending(format => format.IsCombinedVideo &&
+                // Include combined streams, video-only streams (merged with best audio
+                // during download), and direct audio-only streams.
+                .Where(format => format.HasVideo || format.IsAudioOnly)
+                .OrderByDescending(format => format.HasVideo)
+                .ThenByDescending(format => format.IsCombinedVideo)
+                .ThenByDescending(format => format.HasVideo &&
                     string.Equals(format.Extension, "mp4", StringComparison.OrdinalIgnoreCase))
                 .ThenByDescending(format => format.Height ?? 0)
                 .ThenByDescending(format => format.BitrateKbps ?? 0)

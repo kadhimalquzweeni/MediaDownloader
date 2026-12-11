@@ -127,7 +127,7 @@
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="Media downloader" FontSize="16"
                                    FontWeight="SemiBold" Foreground="White"/>
-                        <TextBlock Text="Save video (including MP4 where available) and audio from supported websites"
+                        <TextBlock Text="Save video as MP4 with audio, or download audio-only formats"
                                    FontSize="11" Foreground="#9298A5" Margin="0,2,0,0"/>
                     </StackPanel>
                     <TextBlock Grid.Column="1" Text="{Binding YtDlpVersionMessage}"
@@ -226,7 +226,7 @@
                                             <StackPanel>
                                                 <TextBlock Text="SUPPORTED DOWNLOADS" FontSize="10"
                                                            FontWeight="Bold" Foreground="#9298A5"/>
-                                                <TextBlock Text="Combined video with audio (MP4 when the source provides it) and original-format audio-only files."
+                                                <TextBlock Text="Video-only streams are combined with the best available audio and saved as MP4. Audio-only formats are downloaded directly in their original format."
                                                            FontSize="11" Foreground="#C9CDD6"
                                                            TextWrapping="Wrap" Margin="0,5,0,0"/>
                                             </StackPanel>
@@ -372,7 +372,7 @@
                                         <TextBlock Text="{Binding YtDlpVersionMessage}"
                                                    VerticalAlignment="Center" Foreground="#D4D6DE"/>
                                     </DockPanel>
-                                    <TextBlock Text="yt-dlp handles media inspection and downloads. No separate media conversion engine is required."
+                                    <TextBlock Text="yt-dlp handles downloads; FFmpeg combines separate video and audio streams into MP4 when needed. Add ffmpeg.exe to the tools folder or PATH."
                                                Foreground="#9298A5" FontSize="11"
                                                TextWrapping="Wrap" Margin="0,10,0,0"/>
                                 </StackPanel>

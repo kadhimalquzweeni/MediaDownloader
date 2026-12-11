@@ -21,6 +21,7 @@ public sealed record MediaFormat
 
     public bool IsAudioOnly => HasAudio && !HasVideo;
     public bool IsCombinedVideo => HasVideo && HasAudio;
+    public bool RequiresAudioMerge => HasVideo && !HasAudio;
 
     public string FormatCategory => IsAudioOnly ? "Audio" : "Video";
 
@@ -45,6 +46,9 @@ public sealed record MediaFormat
 
             if (HasVideo && FramesPerSecond is > 0)
                 parts.Add($"{FramesPerSecond:0.#} FPS");
+
+            if (RequiresAudioMerge)
+                parts.Add("Audio merged to MP4");
 
             if (!string.IsNullOrWhiteSpace(FormatNote))
                 parts.Add(FormatNote);

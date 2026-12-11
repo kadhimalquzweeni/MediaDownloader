@@ -1,14 +1,13 @@
 # MediaDownloader
 
-A Windows desktop media downloader built with C# and WPF on .NET 10. The application uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) for media extraction and downloading.
+A Windows desktop media downloader built with C# and WPF on .NET 10. The application uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) for media extraction and downloading, and FFmpeg when separate video and audio streams need to be combined.
 
 ## Requirements
 
 - Windows 10 or later
 - .NET 10 Desktop Runtime (for framework-dependent builds)
 - yt-dlp (required)
-
-FFmpeg is not required or used. MediaDownloader offers video formats that already contain both video and audio (including native MP4 formats when the source provides them), plus audio-only formats downloaded directly in their original format.
+- FFmpeg (required for video downloads that use separate video and audio streams)
 
 ## yt-dlp setup
 
@@ -20,19 +19,28 @@ The application looks for yt-dlp in this order:
 
 Download the current Windows executable from the official [yt-dlp releases](https://github.com/yt-dlp/yt-dlp/releases) and place it in `MediaDownloader/tools/yt-dlp.exe`. The executable is copied to build and publish output automatically and is intentionally not committed to this repository.
 
+## FFmpeg setup
+
+For video downloads requiring stream merging, place `ffmpeg.exe` in `MediaDownloader/tools/ffmpeg.exe`, beside the application executable, or add it to the system `PATH`. MediaDownloader passes its location to yt-dlp and requests an MP4 output container. FFmpeg is not needed for direct audio-only downloads or source formats that already contain both audio and video.
+
+Download FFmpeg from a trusted Windows build provider. The FFmpeg executable is intentionally not committed to this repository.
+
 ## Supported downloads
 
-- Video formats where audio and video are already combined in one format. Native MP4 formats are preferred in the list when available; other source formats remain selectable.
-- Audio-only formats downloaded directly in the format supplied by the source.
+- Video-only streams are combined with the best available audio stream and saved as MP4.
+- Combined audio/video formats can be downloaded directly; MP4 is requested for merged streams.
+- Audio-only formats are downloaded directly in the format supplied by the source, without audio conversion.
 
-Video-only streams are excluded from the format list. The application does not merge separate video and audio streams or convert files between containers/codecs. MP4 is available only when the source provides a compatible combined MP4 format; FFmpeg post-processing is not used.
+If FFmpeg is missing when a selected format requires merging, the download fails with a clear setup message rather than silently producing a silent video.
 
 ## Features
 
 - WPF desktop interface using MVVM and CommunityToolkit.Mvvm.
 - yt-dlp executable discovery and asynchronous media/format inspection.
 - Format list labels Video and Audio formats and displays resolution, extension, frame rate, audio bitrate and available file size.
-- Prefers the highest-resolution combined video format, then higher-bitrate audio formats.
+- Video-only formats are selectable and paired with the best available audio during download.
+- MP4 container requested when separate video and audio streams are merged.
+- Audio-only formats downloaded directly without conversion.
 - Download queue with sequential processing of multiple jobs.
 - yt-dlp retries temporary network, extractor, fragment and file-access failures.
 - Live progress percentage, transfer speed and ETA.

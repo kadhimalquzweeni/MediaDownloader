@@ -28,15 +28,16 @@ public sealed class YtDlpDownloadService
         if (string.IsNullOrWhiteSpace(request.FormatSelector))
             throw new ArgumentException("Choose a media format before downloading.", nameof(request));
 
-        if (request.FormatSelector.Contains('+'))
-            throw new ArgumentException(
-                "Separate video and audio streams are not supported. Choose a video format that already contains audio.",
-                nameof(request));
-
         Directory.CreateDirectory(request.OutputDirectory);
 
         if (!_ytDlpService.TryGetExecutablePath(out var executablePath) || executablePath is null)
             throw new YtDlpException("yt-dlp was not found. Place yt-dlp.exe in the application's tools folder or add it to PATH.");
+
+        var requiresMerge = request.FormatSelector.Contains('+', StringComparison.Ordinal);
+        var ffmpegPath = requiresMerge ? FindFfmpegPath() : null;
+        if (requiresMerge && ffmpegPath is null)
+            throw new YtDlpException(
+                "FFmpeg is required to combine this video with its audio. Place ffmpeg.exe in the application's tools folder or add it to PATH.");
 
         var startInfo = new ProcessStartInfo
         {
@@ -70,6 +71,14 @@ public sealed class YtDlpDownloadService
             "--output",
             "%(title).200B [%(id)s].%(ext)s"
         };
+
+        if (requiresMerge)
+        {
+            arguments.Add("--ffmpeg-location");
+            arguments.Add(ffmpegPath!);
+            arguments.Add("--merge-output-format");
+            arguments.Add("mp4");
+        }
 
         arguments.Add(uri.AbsoluteUri);
         foreach (var argument in arguments)
@@ -165,6 +174,34 @@ public sealed class YtDlpDownloadService
 
         progress?.Report(new DownloadProgress(100, "—", "00:00", fullOutputPath));
         return fullOutputPath;
+    }
+
+    private static string? FindFfmpegPath()
+    {
+        var executableName = OperatingSystem.IsWindows() ? "ffmpeg.exe" : "ffmpeg";
+        var localCandidates = OperatingSystem.IsWindows()
+            ? new[] { "tools/ffmpeg.exe", "ffmpeg.exe" }
+            : new[] { "tools/ffmpeg", "ffmpeg" };
+
+        foreach (var candidate in localCandidates)
+        {
+            var fullPath = Path.Combine(AppContext.BaseDirectory, candidate);
+            if (File.Exists(fullPath))
+                return fullPath;
+        }
+
+        var pathValue = Environment.GetEnvironmentVariable("PATH");
+        if (!string.IsNullOrWhiteSpace(pathValue))
+        {
+            foreach (var directory in pathValue.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var fullPath = Path.Combine(directory.Trim(), executableName);
+                if (File.Exists(fullPath))
+                    return fullPath;
+            }
+        }
+
+        return null;
     }
 
     private static string Clean(string value) =>
