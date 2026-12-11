@@ -39,6 +39,81 @@
             <Setter Property="Background" Value="#292D35"/>
             <Setter Property="BorderBrush" Value="#414753"/>
         </Style>
+        <Style x:Key="NavigationButton" TargetType="{x:Type Button}">
+            <Setter Property="Foreground" Value="#B8BBC5"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="NavChrome" Background="{TemplateBinding Background}"
+                                CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="NavChrome" Property="Background" Value="#282B33"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="NavChrome" Property="Background" Value="#353945"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="HomeNavigationButton" TargetType="{x:Type Button}" BasedOn="{StaticResource NavigationButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedIndex, ElementName=MainContentTabs}" Value="0">
+                    <Setter Property="Background" Value="#30333C"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="DownloadsNavigationButton" TargetType="{x:Type Button}" BasedOn="{StaticResource NavigationButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedIndex, ElementName=MainContentTabs}" Value="1">
+                    <Setter Property="Background" Value="#30333C"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="HistoryNavigationButton" TargetType="{x:Type Button}" BasedOn="{StaticResource NavigationButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedIndex, ElementName=MainContentTabs}" Value="2">
+                    <Setter Property="Background" Value="#30333C"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="SettingsNavigationButton" TargetType="{x:Type Button}" BasedOn="{StaticResource NavigationButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedIndex, ElementName=MainContentTabs}" Value="3">
+                    <Setter Property="Background" Value="#30333C"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="DownloadsDataGrid" TargetType="{x:Type DataGrid}" BasedOn="{StaticResource {x:Type DataGrid}}">
+            <Setter Property="Background" Value="#1E2026"/>
+            <Setter Property="Foreground" Value="#D4D6DE"/>
+            <Setter Property="BorderBrush" Value="#30323A"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="RowBackground" Value="#202229"/>
+            <Setter Property="AlternatingRowBackground" Value="#1C1F25"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#2B2E36"/>
+            <Setter Property="VerticalGridLinesBrush" Value="#2B2E36"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="CanUserResizeRows" Value="False"/>
+            <Setter Property="SelectionUnit" Value="FullRow"/>
+        </Style>
         <Style x:Key="NavigationTabItem" TargetType="{x:Type TabItem}">
             <Setter Property="Foreground" Value="#B8BBC5"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -96,10 +171,10 @@
                 </StackPanel>
 
                 <StackPanel>
-                    <Button Click="ShowHome_Click" HorizontalContentAlignment="Left" Background="#30333C" BorderThickness="0" Margin="0,0,0,6"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/house.svg, AppName=MediaDownloader}"/><TextBlock Text="Home" Margin="12,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
-                    <Button Click="ShowDownloads_Click" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Foreground="#B8BBC5" Margin="0,0,0,6"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/download.svg, AppName=MediaDownloader}"/><TextBlock Text="Downloads" Margin="12,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
-                    <Button Click="ShowHistory_Click" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Foreground="#B8BBC5" Margin="0,0,0,6"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/rotate-ccw-clock.svg, AppName=MediaDownloader}"/><TextBlock Text="History" Margin="12,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
-                    <Button Click="ShowSettings_Click" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Foreground="#B8BBC5"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/settings.svg, AppName=MediaDownloader}"/><TextBlock Text="Settings" Margin="12,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
+                    <Button Click="ShowHome_Click" Style="{StaticResource HomeNavigationButton}"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/house.svg, AppName=MediaDownloader}"/><TextBlock Text="Home" Margin="12,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
+                    <Button Click="ShowDownloads_Click" Style="{StaticResource DownloadsNavigationButton}"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/download.svg, AppName=MediaDownloader}"/><TextBlock Text="Downloads" Margin="12,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
+                    <Button Click="ShowHistory_Click" Style="{StaticResource HistoryNavigationButton}"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/rotate-ccw-clock.svg, AppName=MediaDownloader}"/><TextBlock Text="History" Margin="12,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
+                    <Button Click="ShowSettings_Click" Style="{StaticResource SettingsNavigationButton}"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/settings.svg, AppName=MediaDownloader}"/><TextBlock Text="Settings" Margin="12,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -253,9 +328,23 @@
                                        Foreground="#9298A5" FontSize="12" Margin="0,6,0,0"/>
                         </StackPanel>
                         <Border Grid.Row="1" Style="{StaticResource PanelCard}" Padding="10">
-                            <DataGrid ItemsSource="{Binding DownloadQueue}"
+                            <DataGrid Style="{StaticResource DownloadsDataGrid}" ItemsSource="{Binding DownloadQueue}"
                                       SelectedItem="{Binding SelectedDownload, Mode=TwoWay}"
                                       AlternationCount="2">
+                                <DataGrid.CellStyle>
+                                    <Style TargetType="{x:Type DataGridCell}">
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                        <Setter Property="Padding" Value="8,6"/>
+                                        <Setter Property="Foreground" Value="#D4D6DE"/>
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter Property="Background" Value="#284A70"/>
+                                                <Setter Property="Foreground" Value="White"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.CellStyle>
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="TITLE" Binding="{Binding Title}" Width="2*"/>
                                     <DataGridTextColumn Header="FORMAT" Binding="{Binding FormatId}" Width="85"/>
