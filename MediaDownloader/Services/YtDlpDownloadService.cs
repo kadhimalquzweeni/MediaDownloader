@@ -28,7 +28,7 @@ public sealed class YtDlpDownloadService
         if (string.IsNullOrWhiteSpace(request.FormatSelector))
             throw new ArgumentException("Choose a media format before downloading.", nameof(request));
 
-        if (request.FormatSelector.Contains('+', StringComparison.Ordinal))
+        if (request.FormatSelector.Contains('+'))
             throw new ArgumentException(
                 "Separate video and audio streams are not supported. Choose a video format that already contains audio.",
                 nameof(request));
