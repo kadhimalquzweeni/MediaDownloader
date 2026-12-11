@@ -25,7 +25,6 @@ public partial class MainViewModel : ObservableObject
         YtDlpDownloadService downloadService,
         AppSettingsService settingsService,
         DownloadHistoryService historyService,
-        FfmpegService ffmpegService,
         AppLogService logService)
     {
         _ytDlpService = ytDlpService;
@@ -37,10 +36,6 @@ public partial class MainViewModel : ObservableObject
         OutputDirectory = _settingsService.Load().OutputDirectory;
         foreach (var entry in _historyService.Load())
             DownloadHistory.Add(entry);
-
-        FfmpegStatusMessage = ffmpegService.TryGetFfmpegPath(out _)
-            ? "FFmpeg available"
-            : "FFmpeg not found — separate audio/video formats need FFmpeg";
 
         StatusMessage = _ytDlpService.TryGetExecutablePath(out _)
             ? "Ready. Paste a media URL to inspect it."
@@ -55,9 +50,6 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private string statusMessage = "Ready";
-
-    [ObservableProperty]
-    private string ffmpegStatusMessage = string.Empty;
 
     [ObservableProperty]
     private string ytDlpVersionMessage = "yt-dlp version not checked";

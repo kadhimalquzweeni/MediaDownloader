@@ -7,7 +7,7 @@ namespace MediaDownloader.Tests;
 public sealed class DownloadFormatSelectorTests
 {
     [Fact]
-    public void ProgressiveFormatUsesItsOwnFormatId()
+    public void CombinedVideoAndAudioFormatUsesItsOwnFormatId()
     {
         var format = new MediaFormat
         {
@@ -17,11 +17,10 @@ public sealed class DownloadFormatSelectorTests
         };
 
         Assert.Equal("18", DownloadFormatSelector.Build(format));
-        Assert.False(DownloadFormatSelector.RequiresFfmpeg(DownloadFormatSelector.Build(format)));
     }
 
     [Fact]
-    public void VideoOnlyFormatAddsBestAudioFallback()
+    public void VideoOnlyFormatIsRejected()
     {
         var format = new MediaFormat
         {
@@ -30,10 +29,10 @@ public sealed class DownloadFormatSelectorTests
             AudioCodec = "none"
         };
 
-        var selector = DownloadFormatSelector.Build(format);
+        var exception = Assert.Throws<ArgumentException>(
+            () => DownloadFormatSelector.Build(format));
 
-        Assert.Equal("137+bestaudio/best", selector);
-        Assert.True(DownloadFormatSelector.RequiresFfmpeg(selector));
+        Assert.Contains("already contain audio", exception.Message);
     }
 
     [Fact]
@@ -47,5 +46,18 @@ public sealed class DownloadFormatSelectorTests
         };
 
         Assert.Equal("140", DownloadFormatSelector.Build(format));
+    }
+
+    [Fact]
+    public void FormatWithoutAnAudioCodecIsRejected()
+    {
+        var format = new MediaFormat
+        {
+            FormatId = "unknown",
+            VideoCodec = "none",
+            AudioCodec = null
+        };
+
+        Assert.Throws<ArgumentException>(() => DownloadFormatSelector.Build(format));
     }
 }

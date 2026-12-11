@@ -220,6 +220,7 @@ public sealed class YtDlpService
             WebpageUrl = GetString(root, "webpage_url") ?? requestedUrl,
             DurationSeconds = GetDouble(root, "duration"),
             Formats = formats
+                .Where(format => format.HasAudio)
                 .OrderByDescending(format => format.HasVideo)
                 .ThenByDescending(format => format.HasAudio)
                 .ThenByDescending(format => format.Height)

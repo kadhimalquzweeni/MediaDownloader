@@ -11,14 +11,12 @@ public partial class App : Application
         base.OnStartup(e);
 
         var ytDlpService = new YtDlpService();
-        var ffmpegService = new FfmpegService();
-        var downloadService = new YtDlpDownloadService(ytDlpService, ffmpegService);
+        var downloadService = new YtDlpDownloadService(ytDlpService);
         var viewModel = new MainViewModel(
             ytDlpService,
             downloadService,
             new AppSettingsService(),
             new DownloadHistoryService(),
-            ffmpegService,
             new AppLogService());
 
         var mainWindow = new MainWindow(viewModel);

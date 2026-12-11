@@ -7,7 +7,8 @@ A Windows desktop media downloader built with C# and WPF on .NET 10. The applica
 - Windows 10 or later
 - .NET 10 Desktop Runtime (for framework-dependent builds)
 - yt-dlp (required)
-- FFmpeg (required for merging separate video/audio streams; recommended for post-processing)
+
+FFmpeg is not required or used. MediaDownloader only offers video formats that already contain both video and audio, plus audio-only formats downloaded directly in their original format.
 
 ## yt-dlp setup
 
@@ -19,20 +20,22 @@ The application looks for yt-dlp in this order:
 
 Download the current Windows executable from the official [yt-dlp releases](https://github.com/yt-dlp/yt-dlp/releases) and place it in `MediaDownloader/tools/yt-dlp.exe`. The executable is copied to build and publish output automatically and is intentionally not committed to this repository.
 
-## FFmpeg setup
+## Supported downloads
 
-The application detects FFmpeg in `tools/ffmpeg/ffmpeg.exe`, `tools/ffmpeg.exe`, or on `PATH`. Place a Windows FFmpeg build in the first location or add its executable directory to PATH. FFmpeg is required when a chosen video format needs a separate audio stream merged into it.
+- Video formats where audio and video are already combined in one format.
+- Audio-only formats downloaded directly in the format supplied by the source.
+
+Video-only streams are excluded from the format list. The application does not merge separate video and audio streams, convert files (for example, to MP3), or perform FFmpeg post-processing.
 
 ## Features
 
 - WPF desktop interface using MVVM and CommunityToolkit.Mvvm.
 - yt-dlp executable discovery and asynchronous media/format inspection.
+- Format filtering to show only combined video/audio and direct audio-only formats.
 - Download queue with sequential processing of multiple jobs.
-- Format selection, including best-audio pairing for video-only formats.
 - Live progress percentage, transfer speed and ETA.
 - Per-download cancellation, retry and removal.
 - Configurable, persisted output directory.
-- FFmpeg detection and automatic hand-off to yt-dlp for merging.
 - Persistent download history (last 500 completed downloads).
 - Local diagnostic logs and an in-app yt-dlp version check.
 - Structured error reporting and process-tree cancellation.

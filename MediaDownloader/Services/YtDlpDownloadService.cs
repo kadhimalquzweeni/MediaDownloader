@@ -10,12 +10,10 @@ namespace MediaDownloader.Services;
 public sealed class YtDlpDownloadService
 {
     private readonly YtDlpService _ytDlpService;
-    private readonly FfmpegService _ffmpegService;
 
-    public YtDlpDownloadService(YtDlpService ytDlpService, FfmpegService ffmpegService)
+    public YtDlpDownloadService(YtDlpService ytDlpService)
     {
         _ytDlpService = ytDlpService;
-        _ffmpegService = ffmpegService;
     }
 
     public async Task<string?> DownloadAsync(
@@ -30,14 +28,15 @@ public sealed class YtDlpDownloadService
         if (string.IsNullOrWhiteSpace(request.FormatSelector))
             throw new ArgumentException("Choose a media format before downloading.", nameof(request));
 
+        if (request.FormatSelector.Contains('+', StringComparison.Ordinal))
+            throw new ArgumentException(
+                "Separate video and audio streams are not supported. Choose a video format that already contains audio.",
+                nameof(request));
+
         Directory.CreateDirectory(request.OutputDirectory);
 
         if (!_ytDlpService.TryGetExecutablePath(out var executablePath) || executablePath is null)
             throw new YtDlpException("yt-dlp was not found. Place yt-dlp.exe in the application's tools folder or add it to PATH.");
-
-        var hasFfmpeg = _ffmpegService.TryGetFfmpegPath(out var ffmpegPath);
-        if (DownloadFormatSelector.RequiresFfmpeg(request.FormatSelector) && !hasFfmpeg)
-            throw new YtDlpException("This format needs FFmpeg to combine separate video and audio streams. Install FFmpeg, add it to PATH, or place it in the application's tools/ffmpeg folder.");
 
         var startInfo = new ProcessStartInfo
         {
@@ -66,12 +65,6 @@ public sealed class YtDlpDownloadService
             "--output",
             "%(title).200B [%(id)s].%(ext)s"
         };
-
-        if (hasFfmpeg && ffmpegPath is not null)
-        {
-            arguments.Add("--ffmpeg-location");
-            arguments.Add(ffmpegPath);
-        }
 
         arguments.Add(uri.AbsoluteUri);
         foreach (var argument in arguments)
