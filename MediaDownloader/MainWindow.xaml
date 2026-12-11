@@ -311,7 +311,26 @@
                                         Width="160"/>
                                     <DataGridTextColumn Header="TITLE" Binding="{Binding Title}" Width="2*"/>
                                     <DataGridTextColumn Header="FORMAT" Binding="{Binding FormatId}" Width="90"/>
-                                    <DataGridTextColumn Header="SAVED FILE" Binding="{Binding FilePath}" Width="3*"/>
+                                    <DataGridTemplateColumn Header="SAVED FILE" Width="3*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Click="OpenSavedFileLocation_Click"
+                                                        Tag="{Binding FilePath}"
+                                                        HorizontalAlignment="Left"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        Padding="2"
+                                                        Cursor="Hand"
+                                                        ToolTip="Open the folder containing this file in File Explorer">
+                                                    <TextBlock Text="{Binding FilePath}"
+                                                               Foreground="#79AFFF"
+                                                               TextDecorations="Underline"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               VerticalAlignment="Center"/>
+                                                </Button>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Border>
