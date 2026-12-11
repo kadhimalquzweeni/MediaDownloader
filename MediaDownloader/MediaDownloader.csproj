@@ -10,6 +10,12 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="SharpVectors.Wpf" Version="1.8.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Assets\Icons\*.svg" />
+    <Resource Include="Assets\Icons\*.svg" />
   </ItemGroup>
 
   <ItemGroup>
