@@ -136,7 +136,7 @@
                 </Grid>
             </Border>
 
-            <TabControl x:Name="MainContentTabs" Grid.Row="1"
+            <TabControl x:Name="MainContentTabs" Grid.Row="1" SelectedIndex="0"
                         Background="#17191E" BorderThickness="0">
                 <TabControl.Template>
                     <ControlTemplate TargetType="{x:Type TabControl}">
