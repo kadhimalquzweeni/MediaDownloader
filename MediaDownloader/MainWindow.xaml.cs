@@ -1,13 +1,17 @@
 using System.Windows;
-using MediaDownloader.ViewModels;
 
 namespace MediaDownloader;
 
 public partial class MainWindow : Window
 {
-    public MainWindow(MainViewModel viewModel)
+    public MainWindow()
     {
         InitializeComponent();
-        DataContext = viewModel;
+    }
+
+    private void ShowDownloads_Click(object sender, RoutedEventArgs e)
+    {
+        if (MainContentTabs is not null)
+            MainContentTabs.SelectedIndex = 1;
     }
 }

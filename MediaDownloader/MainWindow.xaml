@@ -2,221 +2,445 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{Binding WindowTitle}"
-        Height="900"
-        Width="1240"
-        MinHeight="720"
-        MinWidth="960"
+        Width="1360"
+        Height="860"
+        MinWidth="1080"
+        MinHeight="700"
         WindowStartupLocation="CenterScreen"
-        Background="#171A20"
-        Foreground="#F3F4F6">
+        Background="#17191E"
+        Foreground="#D4D6DE">
     <Window.Resources>
-        <Style TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#F3F4F6" />
+        <Style x:Key="PanelCard" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="#1E2026"/>
+            <Setter Property="BorderBrush" Value="#30323A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="18"/>
         </Style>
-        <Style TargetType="TextBox">
-            <Setter Property="Background" Value="#111318" />
-            <Setter Property="Foreground" Value="#F3F4F6" />
-            <Setter Property="BorderBrush" Value="#3B414D" />
-            <Setter Property="Padding" Value="12,10" />
-            <Setter Property="FontSize" Value="14" />
+        <Style x:Key="SectionTitle" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#F0F1F4"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
         </Style>
-        <Style TargetType="Button">
-            <Setter Property="Background" Value="#367BF5" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="16,9" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Margin" Value="0,0,8,0" />
+        <Style x:Key="FieldLabel" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#9298A5"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
-        <Style TargetType="ComboBox">
-            <Setter Property="Background" Value="#111318" />
-            <Setter Property="Foreground" Value="#F3F4F6" />
-            <Setter Property="BorderBrush" Value="#3B414D" />
-            <Setter Property="Padding" Value="8" />
+        <Style x:Key="PrimaryButton" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#3478D4"/>
+            <Setter Property="BorderBrush" Value="#3478D4"/>
+            <Setter Property="Foreground" Value="White"/>
         </Style>
-        <Style TargetType="DataGrid">
-            <Setter Property="Background" Value="#1B2028" />
-            <Setter Property="Foreground" Value="#F3F4F6" />
-            <Setter Property="BorderBrush" Value="#343B47" />
-            <Setter Property="RowBackground" Value="#222731" />
-            <Setter Property="AlternatingRowBackground" Value="#1D232C" />
-            <Setter Property="GridLinesVisibility" Value="None" />
-            <Setter Property="HeadersVisibility" Value="Column" />
-            <Setter Property="CanUserAddRows" Value="False" />
-            <Setter Property="AutoGenerateColumns" Value="False" />
-            <Setter Property="IsReadOnly" Value="True" />
+        <Style x:Key="QuietButton" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#292D35"/>
+            <Setter Property="BorderBrush" Value="#414753"/>
         </Style>
-        <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="#2B323E" />
-            <Setter Property="Foreground" Value="#DDE3EC" />
-            <Setter Property="Padding" Value="10,9" />
-            <Setter Property="BorderThickness" Value="0" />
-        </Style>
-        <Style TargetType="DataGridCell">
-            <Setter Property="Padding" Value="8,6" />
-            <Setter Property="BorderThickness" Value="0" />
-        </Style>
-        <Style TargetType="TabControl">
-            <Setter Property="Background" Value="#222731" />
-            <Setter Property="BorderBrush" Value="#343B47" />
-        </Style>
-        <Style TargetType="TabItem">
-            <Setter Property="Foreground" Value="#DDE3EC" />
-            <Setter Property="Padding" Value="16,8" />
+        <Style x:Key="NavigationTabItem" TargetType="{x:Type TabItem}">
+            <Setter Property="Foreground" Value="#B8BBC5"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TabItem}">
+                        <Border x:Name="TabChrome" Background="{TemplateBinding Background}"
+                                CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header"
+                                              HorizontalAlignment="Left"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabChrome" Property="Background" Value="#282B33"/>
+                                <Setter Property="Foreground" Value="#F0F1F4"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabChrome" Property="Background" Value="#30333C"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="TabChrome" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
 
-    <Grid Margin="26">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="218"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="220" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="34"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Margin="0,0,0,18">
-            <TextBlock Text="MediaDownloader" FontSize="29" FontWeight="Bold" />
-            <TextBlock Text="Inspect media, choose a format and manage your downloads."
-                       Foreground="#A7AFBC" FontSize="14" Margin="0,5,0,0" />
-        </StackPanel>
-
-        <Border Grid.Row="1" Background="#222731" BorderBrush="#343B47"
-                BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,14">
-            <StackPanel>
-                <TextBlock Text="Media URL" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
-                <DockPanel LastChildFill="True">
-                    <Button Content="Inspect" Command="{Binding InspectMediaCommand}"
-                            DockPanel.Dock="Right" Margin="10,0,0,0" />
-                    <TextBox Text="{Binding MediaUrl, UpdateSourceTrigger=PropertyChanged}"
-                             VerticalContentAlignment="Center" />
-                </DockPanel>
-                <TextBlock Text="{Binding ErrorMessage}" Foreground="#FF7777"
-                           TextWrapping="Wrap" Margin="0,8,0,0" />
-            </StackPanel>
-        </Border>
-
-        <Grid Grid.Row="2" Margin="0,0,0,14">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.15*" />
-                <ColumnDefinition Width="14" />
-                <ColumnDefinition Width="1*" />
-            </Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Background="#222731" BorderBrush="#343B47"
-                    BorderThickness="1" CornerRadius="8" Padding="16">
-                <StackPanel>
-                    <TextBlock Text="Media information" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12" />
-                    <TextBlock Text="{Binding Media.Title}" FontSize="18" FontWeight="SemiBold"
-                               TextWrapping="Wrap" MaxHeight="48" />
-                    <TextBlock Text="{Binding Media.Uploader}" Foreground="#A7AFBC" Margin="0,5,0,0" />
-                    <TextBlock Text="{Binding Media.DurationDisplay}" Foreground="#A7AFBC" Margin="0,3,0,0" />
-                    <TextBlock Text="{Binding Media.Extractor}" Foreground="#A7AFBC" Margin="0,3,0,0" />
-                    <TextBlock Text="Description" FontWeight="SemiBold" Margin="0,12,0,4" />
-                    <TextBlock Text="{Binding Media.Description}" Foreground="#C4CAD4"
-                               TextWrapping="Wrap" MaxHeight="55" />
+        <Border Grid.Column="0" Grid.RowSpan="2"
+                Background="#1E2026" BorderBrush="#30323A" BorderThickness="0,0,1,0">
+            <DockPanel Margin="15,18">
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="MEDIA" FontSize="10" FontWeight="Bold"
+                               Foreground="#7F8795" Margin="11,0,0,2"/>
+                    <TextBlock Text="DOWNLOADER" FontSize="20" FontWeight="Bold"
+                               Foreground="White" Margin="10,0,0,30"/>
+                    <TextBlock Text="WORKSPACE" FontSize="10" FontWeight="Bold"
+                               Foreground="#7F8795" Margin="11,0,0,10"/>
                 </StackPanel>
-            </Border>
-            <Border Grid.Column="2" Background="#222731" BorderBrush="#343B47"
-                    BorderThickness="1" CornerRadius="8" Padding="16">
-                <StackPanel>
-                    <TextBlock Text="Format and destination" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
-                    <ComboBox ItemsSource="{Binding Media.Formats}" SelectedItem="{Binding SelectedFormat}"
-                              DisplayMemberPath="DisplayName" MinHeight="36" />
-                    <TextBlock Text="Output folder" FontWeight="SemiBold" Margin="0,12,0,5" />
-                    <DockPanel LastChildFill="True">
-                        <Button Content="Browse" Command="{Binding BrowseOutputDirectoryCommand}"
-                                DockPanel.Dock="Right" Background="#414957" Margin="8,0,0,0" />
-                        <TextBox Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}" />
-                    </DockPanel>
-                    <Button Content="Add to queue" Command="{Binding EnqueueDownloadCommand}"
-                            HorizontalAlignment="Right" Margin="0,12,0,0" />
-                </StackPanel>
-            </Border>
-        </Grid>
 
-        <Border Grid.Row="3" Background="#222731" BorderBrush="#343B47"
-                BorderThickness="1" CornerRadius="8" Padding="12">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <TabControl Grid.Row="0">
-                    <TabItem Header="Download queue">
-                        <DataGrid ItemsSource="{Binding DownloadQueue}"
-                                  SelectedItem="{Binding SelectedDownload, Mode=TwoWay}"
-                                  AlternationCount="2" Margin="0,8,0,0">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="2*" />
-                                <DataGridTextColumn Header="Format" Binding="{Binding FormatId}" Width="70" />
-                                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="105" />
-                                <DataGridTemplateColumn Header="Progress" Width="150">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <StackPanel VerticalAlignment="Center">
-                                                <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}"
-                                                             Height="7" Background="#111318" />
-                                                <TextBlock Text="{Binding ProgressDisplay}" Foreground="#A7AFBC"
-                                                           FontSize="10" Margin="0,3,0,0" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridTextColumn Header="Speed" Binding="{Binding Speed}" Width="100" />
-                                <DataGridTextColumn Header="ETA" Binding="{Binding Eta}" Width="75" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+                <TabControl TabStripPlacement="Left" BorderThickness="0"
+                            Background="Transparent" SelectedIndex="0">
+                    <TabControl.Template>
+                        <ControlTemplate TargetType="{x:Type TabControl}">
+                            <Grid KeyboardNavigation.TabNavigation="Local">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="188"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TabPanel x:Name="HeaderPanel" Grid.Column="0"
+                                          IsItemsHost="True" Background="Transparent"
+                                          KeyboardNavigation.TabIndex="1"/>
+                                <Border Grid.Column="1" Visibility="Collapsed">
+                                    <ContentPresenter x:Name="PART_SelectedContentHost"
+                                                      ContentSource="SelectedContent"/>
+                                </Border>
+                            </Grid>
+                        </ControlTemplate>
+                    </TabControl.Template>
+                    <TabControl.ItemContainerStyle>
+                        <Style TargetType="{x:Type TabItem}" BasedOn="{StaticResource NavigationTabItem}"/>
+                    </TabControl.ItemContainerStyle>
+
+                    <TabItem Header="⌂   Home">
+                        <Grid/>
                     </TabItem>
-                    <TabItem Header="History">
-                        <DataGrid ItemsSource="{Binding DownloadHistory}" AlternationCount="2" Margin="0,8,0,0">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Completed" Binding="{Binding CompletedAt, StringFormat={}{0:dd MMM yyyy HH:mm}}" Width="150" />
-                                <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="2*" />
-                                <DataGridTextColumn Header="Format" Binding="{Binding FormatId}" Width="80" />
-                                <DataGridTextColumn Header="Saved file" Binding="{Binding FilePath}" Width="3*" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+                    <TabItem Header="↓   Downloads">
+                        <Grid/>
+                    </TabItem>
+                    <TabItem Header="▤   History">
+                        <Grid/>
+                    </TabItem>
+                    <TabItem Header="⚙   Settings">
+                        <Grid/>
                     </TabItem>
                 </TabControl>
-                <DockPanel Grid.Row="1" Margin="0,12,0,0">
-                    <TextBlock Text="{Binding SelectedDownload.ErrorMessage}" Foreground="#FF7777"
-                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                        <Button Content="Cancel" Command="{Binding CancelSelectedDownloadCommand}"
-                                Background="#414957" />
-                        <Button Content="Retry" Command="{Binding RetrySelectedDownloadCommand}"
-                                Background="#414957" />
-                        <Button Content="Remove" Command="{Binding RemoveSelectedDownloadCommand}"
-                                Background="#414957" Margin="0" />
-                    </StackPanel>
-                </DockPanel>
-            </Grid>
+
+                <StackPanel DockPanel.Dock="Bottom" Margin="10,0,10,8">
+                    <Border Height="1" Background="#30323A" Margin="0,0,0,12"/>
+                    <TextBlock Text="MEDIA DOWNLOADER" FontSize="9" FontWeight="Bold"
+                               Foreground="#6F7785"/>
+                    <TextBlock Text="Powered by yt-dlp" FontSize="11"
+                               Foreground="#9298A5" Margin="0,4,0,0"/>
+                </StackPanel>
+            </DockPanel>
         </Border>
 
-        <DockPanel Grid.Row="4" Margin="0,14,0,0">
-            <Button Content="Cancel inspection" Command="{Binding InspectMediaCancelCommand}"
-                    Background="#414957" DockPanel.Dock="Right" Margin="0" />
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <ProgressBar Width="80" Height="5" IsIndeterminate="True" Margin="0,0,10,0">
-                    <ProgressBar.Style>
-                        <Style TargetType="ProgressBar">
-                            <Setter Property="Visibility" Value="Visible" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsBusy}" Value="False">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </ProgressBar.Style>
-                </ProgressBar>
-                <TextBlock Text="{Binding StatusMessage}" Foreground="#A7AFBC"
-                           VerticalAlignment="Center" />
-                <TextBlock Text="{Binding YtDlpVersionMessage}" Foreground="#7F8998"
-                           Margin="18,0,0,0" VerticalAlignment="Center" />
-                <Button Content="Check yt-dlp" Command="{Binding CheckYtDlpVersionCommand}"
-                        Background="#414957" Margin="18,0,0,0" Padding="10,5" />
-            </StackPanel>
-        </DockPanel>
+        <Grid Grid.Column="1" Grid.Row="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="62"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="#1E2026" BorderBrush="#30323A"
+                    BorderThickness="0,0,0,1" Padding="22,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Media downloader" FontSize="16"
+                                   FontWeight="SemiBold" Foreground="White"/>
+                        <TextBlock Text="Save video and audio from supported websites"
+                                   FontSize="11" Foreground="#9298A5" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding YtDlpVersionMessage}"
+                               Foreground="#9298A5" FontSize="11"
+                               VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <TabControl x:Name="MainContentTabs" Grid.Row="1"
+                        Background="#17191E" BorderThickness="0">
+                <TabControl.Template>
+                    <ControlTemplate TargetType="{x:Type TabControl}">
+                        <Grid>
+                            <ContentPresenter x:Name="PART_SelectedContentHost"
+                                              ContentSource="SelectedContent"/>
+                        </Grid>
+                    </ControlTemplate>
+                </TabControl.Template>
+
+                <TabItem Header="Home">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="26">
+                            <StackPanel Margin="0,0,0,20">
+                                <TextBlock Text="Download media" FontSize="25"
+                                           FontWeight="Bold" Foreground="White"/>
+                                <TextBlock Text="Paste a link, inspect the available formats and add it to your queue."
+                                           FontSize="12" Foreground="#9298A5" Margin="0,6,0,0"/>
+                            </StackPanel>
+
+                            <Border Style="{StaticResource PanelCard}" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="MEDIA URL" Style="{StaticResource FieldLabel}"/>
+                                    <DockPanel LastChildFill="True">
+                                        <Button Content="Inspect link" Command="{Binding InspectMediaCommand}"
+                                                Style="{StaticResource PrimaryButton}"
+                                                DockPanel.Dock="Right" Margin="12,0,0,0" MinWidth="112"/>
+                                        <TextBox Text="{Binding MediaUrl, UpdateSourceTrigger=PropertyChanged}"
+                                                 VerticalContentAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding ErrorMessage}" Foreground="#F07878"
+                                               TextWrapping="Wrap" Margin="0,9,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.1*"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="1*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Style="{StaticResource PanelCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="MEDIA INFORMATION" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="{Binding Media.Title}" FontSize="18"
+                                                   FontWeight="SemiBold" Foreground="White"
+                                                   TextWrapping="Wrap" MaxHeight="52"/>
+                                        <TextBlock Text="{Binding Media.Uploader}" Foreground="#9298A5"
+                                                   Margin="0,8,0,0"/>
+                                        <WrapPanel Margin="0,5,0,0">
+                                            <TextBlock Text="{Binding Media.DurationDisplay}"
+                                                       Foreground="#9298A5"/>
+                                            <TextBlock Text="  •  " Foreground="#555D6A"/>
+                                            <TextBlock Text="{Binding Media.Extractor}"
+                                                       Foreground="#9298A5"/>
+                                        </WrapPanel>
+                                        <Border Height="1" Background="#30323A" Margin="0,14,0,12"/>
+                                        <TextBlock Text="DESCRIPTION" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="{Binding Media.Description}" Foreground="#B8BBC5"
+                                                   TextWrapping="Wrap" MaxHeight="110"/>
+                                        <TextBlock Text="Paste a URL and select Inspect link to view its available formats."
+                                                   Foreground="#737B89" FontSize="11"
+                                                   TextWrapping="Wrap" Margin="0,10,0,0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="2" Style="{StaticResource PanelCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="DOWNLOAD OPTIONS" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="Format" FontSize="12" FontWeight="SemiBold"
+                                                   Margin="0,2,0,7"/>
+                                        <ComboBox ItemsSource="{Binding Media.Formats}"
+                                                  SelectedItem="{Binding SelectedFormat}"
+                                                  DisplayMemberPath="DisplayName"
+                                                  MinHeight="38"/>
+                                        <TextBlock Text="Save location" FontSize="12" FontWeight="SemiBold"
+                                                   Margin="0,16,0,7"/>
+                                        <DockPanel LastChildFill="True">
+                                            <Button Content="Browse" Command="{Binding BrowseOutputDirectoryCommand}"
+                                                    Style="{StaticResource QuietButton}"
+                                                    DockPanel.Dock="Right" Margin="8,0,0,0"/>
+                                            <TextBox Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}"/>
+                                        </DockPanel>
+                                        <Border Background="#25282F" CornerRadius="4" Padding="11"
+                                                Margin="0,16,0,0">
+                                            <StackPanel>
+                                                <TextBlock Text="SUPPORTED DOWNLOADS" FontSize="10"
+                                                           FontWeight="Bold" Foreground="#9298A5"/>
+                                                <TextBlock Text="Combined video with audio and original-format audio-only files."
+                                                           FontSize="11" Foreground="#C9CDD6"
+                                                           TextWrapping="Wrap" Margin="0,5,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Button Content="＋   Add to download queue"
+                                                Command="{Binding EnqueueDownloadCommand}"
+                                                Style="{StaticResource PrimaryButton}"
+                                                HorizontalAlignment="Stretch"
+                                                Margin="0,16,0,0" MinHeight="40"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Border Style="{StaticResource PanelCard}" Margin="0,16,0,0">
+                                <DockPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="QUEUE OVERVIEW" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="{Binding DownloadQueue.Count, StringFormat={}{0} items in your queue}"
+                                                   FontSize="13" Foreground="#D4D6DE"/>
+                                    </StackPanel>
+                                    <Button Content="View downloads  →"
+                                            Style="{StaticResource QuietButton}"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Click="ShowDownloads_Click"/>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="Downloads">
+                    <Grid Margin="26">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Margin="0,0,0,18">
+                            <TextBlock Text="Downloads" FontSize="25" FontWeight="Bold"
+                                       Foreground="White"/>
+                            <TextBlock Text="Monitor active downloads and manage queued items."
+                                       Foreground="#9298A5" FontSize="12" Margin="0,6,0,0"/>
+                        </StackPanel>
+                        <Border Grid.Row="1" Style="{StaticResource PanelCard}" Padding="10">
+                            <DataGrid ItemsSource="{Binding DownloadQueue}"
+                                      SelectedItem="{Binding SelectedDownload, Mode=TwoWay}"
+                                      AlternationCount="2">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="TITLE" Binding="{Binding Title}" Width="2*"/>
+                                    <DataGridTextColumn Header="FORMAT" Binding="{Binding FormatId}" Width="85"/>
+                                    <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="110"/>
+                                    <DataGridTemplateColumn Header="PROGRESS" Width="170">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <ProgressBar Minimum="0" Maximum="100"
+                                                                 Value="{Binding Progress}" Height="7"/>
+                                                    <TextBlock Text="{Binding ProgressDisplay}"
+                                                               Foreground="#9298A5" FontSize="10"
+                                                               Margin="0,4,0,0"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="SPEED" Binding="{Binding Speed}" Width="100"/>
+                                    <DataGridTextColumn Header="ETA" Binding="{Binding Eta}" Width="75"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                        <DockPanel Grid.Row="2" Margin="0,14,0,0">
+                            <TextBlock Text="{Binding SelectedDownload.ErrorMessage}"
+                                       Foreground="#F07878" TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                                <Button Content="Cancel" Command="{Binding CancelSelectedDownloadCommand}"
+                                        Style="{StaticResource QuietButton}" Margin="0,0,8,0"/>
+                                <Button Content="Retry" Command="{Binding RetrySelectedDownloadCommand}"
+                                        Style="{StaticResource QuietButton}" Margin="0,0,8,0"/>
+                                <Button Content="Remove" Command="{Binding RemoveSelectedDownloadCommand}"
+                                        Style="{StaticResource QuietButton}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Grid>
+                </TabItem>
+
+                <TabItem Header="History">
+                    <Grid Margin="26">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Margin="0,0,0,18">
+                            <TextBlock Text="Download history" FontSize="25"
+                                       FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="Previously completed downloads are kept here."
+                                       Foreground="#9298A5" FontSize="12" Margin="0,6,0,0"/>
+                        </StackPanel>
+                        <Border Grid.Row="1" Style="{StaticResource PanelCard}" Padding="10">
+                            <DataGrid ItemsSource="{Binding DownloadHistory}" AlternationCount="2">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="COMPLETED"
+                                        Binding="{Binding CompletedAt, StringFormat={}{0:dd MMM yyyy HH:mm}}"
+                                        Width="160"/>
+                                    <DataGridTextColumn Header="TITLE" Binding="{Binding Title}" Width="2*"/>
+                                    <DataGridTextColumn Header="FORMAT" Binding="{Binding FormatId}" Width="90"/>
+                                    <DataGridTextColumn Header="SAVED FILE" Binding="{Binding FilePath}" Width="3*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <TabItem Header="Settings">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="26" MaxWidth="760" HorizontalAlignment="Left">
+                            <TextBlock Text="Settings" FontSize="25" FontWeight="Bold"
+                                       Foreground="White"/>
+                            <TextBlock Text="Configure where downloads are saved and check the downloader engine."
+                                       Foreground="#9298A5" FontSize="12" Margin="0,6,0,20"/>
+                            <Border Style="{StaticResource PanelCard}" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="DOWNLOAD LOCATION" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="Default save folder" FontSize="13"
+                                               FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                    <DockPanel LastChildFill="True">
+                                        <Button Content="Browse" Command="{Binding BrowseOutputDirectoryCommand}"
+                                                Style="{StaticResource QuietButton}"
+                                                DockPanel.Dock="Right" Margin="8,0,0,0"/>
+                                        <TextBox Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </DockPanel>
+                                    <TextBlock Text="New downloads will be saved to this folder."
+                                               Foreground="#9298A5" FontSize="11" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource PanelCard}">
+                                <StackPanel>
+                                    <TextBlock Text="DOWNLOADER ENGINE" Style="{StaticResource FieldLabel}"/>
+                                    <DockPanel LastChildFill="True">
+                                        <Button Content="Check for version" Command="{Binding CheckYtDlpVersionCommand}"
+                                                Style="{StaticResource QuietButton}"
+                                                DockPanel.Dock="Right"/>
+                                        <TextBlock Text="{Binding YtDlpVersionMessage}"
+                                                   VerticalAlignment="Center" Foreground="#D4D6DE"/>
+                                    </DockPanel>
+                                    <TextBlock Text="yt-dlp handles media inspection and downloads. No separate media conversion engine is required."
+                                               Foreground="#9298A5" FontSize="11"
+                                               TextWrapping="Wrap" Margin="0,10,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </Grid>
+
+        <Border Grid.Column="1" Grid.Row="1" Background="#1E2026"
+                BorderBrush="#30323A" BorderThickness="0,1,0,0" Padding="18,0">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="7" Height="7" Fill="#55B987" Margin="0,0,8,0"/>
+                    <TextBlock Text="{Binding StatusMessage}" FontSize="10"
+                               Foreground="#9298A5" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right"
+                            VerticalAlignment="Center">
+                    <ProgressBar Width="62" Height="5" IsIndeterminate="True"
+                                 Margin="0,0,9,0">
+                        <ProgressBar.Style>
+                            <Style TargetType="{x:Type ProgressBar}">
+                                <Setter Property="Visibility" Value="Visible"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsBusy}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ProgressBar.Style>
+                    </ProgressBar>
+                    <Button Content="Cancel inspection" Command="{Binding InspectMediaCancelCommand}"
+                            Style="{StaticResource QuietButton}" Padding="9,3"
+                            MinHeight="24" FontSize="10"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
     </Grid>
 </Window>
