@@ -127,7 +127,7 @@
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="Media downloader" FontSize="16"
                                    FontWeight="SemiBold" Foreground="White"/>
-                        <TextBlock Text="Save video and audio from supported websites"
+                        <TextBlock Text="Save video (including MP4 where available) and audio from supported websites"
                                    FontSize="11" Foreground="#9298A5" Margin="0,2,0,0"/>
                     </StackPanel>
                     <TextBlock Grid.Column="1" Text="{Binding YtDlpVersionMessage}"
@@ -226,7 +226,7 @@
                                             <StackPanel>
                                                 <TextBlock Text="SUPPORTED DOWNLOADS" FontSize="10"
                                                            FontWeight="Bold" Foreground="#9298A5"/>
-                                                <TextBlock Text="Combined video with audio and original-format audio-only files."
+                                                <TextBlock Text="Combined video with audio (MP4 when the source provides it) and original-format audio-only files."
                                                            FontSize="11" Foreground="#C9CDD6"
                                                            TextWrapping="Wrap" Margin="0,5,0,0"/>
                                             </StackPanel>

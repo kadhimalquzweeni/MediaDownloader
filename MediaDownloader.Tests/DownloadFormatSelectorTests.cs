@@ -79,6 +79,22 @@ public sealed class DownloadFormatSelectorTests
     }
 
     [Fact]
+    public void Mp4VideoFormatDisplayIdentifiesMp4Container()
+    {
+        var format = new MediaFormat
+        {
+            FormatId = "18",
+            Extension = "mp4",
+            VideoCodec = "avc1",
+            AudioCodec = "mp4a",
+            Resolution = "720p"
+        };
+
+        Assert.Contains("Video", format.DisplayName);
+        Assert.Contains("MP4", format.DisplayName);
+    }
+
+    [Fact]
     public void AudioFormatDisplayIncludesCategoryAndBitrate()
     {
         var format = new MediaFormat

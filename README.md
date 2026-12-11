@@ -8,7 +8,7 @@ A Windows desktop media downloader built with C# and WPF on .NET 10. The applica
 - .NET 10 Desktop Runtime (for framework-dependent builds)
 - yt-dlp (required)
 
-FFmpeg is not required or used. MediaDownloader only offers video formats that already contain both video and audio, plus audio-only formats downloaded directly in their original format.
+FFmpeg is not required or used. MediaDownloader offers video formats that already contain both video and audio (including native MP4 formats when the source provides them), plus audio-only formats downloaded directly in their original format.
 
 ## yt-dlp setup
 
@@ -22,10 +22,10 @@ Download the current Windows executable from the official [yt-dlp releases](http
 
 ## Supported downloads
 
-- Video formats where audio and video are already combined in one format.
+- Video formats where audio and video are already combined in one format. Native MP4 formats are preferred in the list when available; other source formats remain selectable.
 - Audio-only formats downloaded directly in the format supplied by the source.
 
-Video-only streams are excluded from the format list. The application does not merge separate video and audio streams, convert files (for example, to MP3), or perform FFmpeg post-processing.
+Video-only streams are excluded from the format list. The application does not merge separate video and audio streams or convert files between containers/codecs. MP4 is available only when the source provides a compatible combined MP4 format; FFmpeg post-processing is not used.
 
 ## Features
 
