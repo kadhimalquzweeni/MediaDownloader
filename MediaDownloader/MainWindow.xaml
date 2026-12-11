@@ -106,15 +106,7 @@
                             BorderThickness="0" Foreground="#B8BBC5" Margin="0,0,0,6"/>
                     <Button Content="⚙   Settings" Click="ShowSettings_Click"
                             HorizontalContentAlignment="Left" Background="Transparent"
-                            BorderThickness="0" Foreground="#B8BBC5" Margin="0,0,0,6"/>
-                </StackPanel>
-
-                <StackPanel DockPanel.Dock="Bottom" Margin="10,0,10,8">
-                    <Border Height="1" Background="#30323A" Margin="0,0,0,12"/>
-                    <TextBlock Text="MEDIA DOWNLOADER" FontSize="9" FontWeight="Bold"
-                               Foreground="#6F7785"/>
-                    <TextBlock Text="Powered by yt-dlp" FontSize="11"
-                               Foreground="#9298A5" Margin="0,4,0,0"/>
+                            BorderThickness="0" Foreground="#B8BBC5"/>
                 </StackPanel>
             </DockPanel>
         </Border>
