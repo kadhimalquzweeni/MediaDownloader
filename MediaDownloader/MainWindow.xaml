@@ -380,7 +380,6 @@
                             </Style>
                         </ProgressBar.Style>
                     </ProgressBar>
-                    <Button Command="{Binding InspectMediaCancelCommand}" Style="{StaticResource QuietButton}" Padding="9,3" MinHeight="24" FontSize="10"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Width="13" Height="13" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/x.svg, AppName=MediaDownloader}"/><TextBlock Text="Cancel inspection" Margin="6,0,0,0"/></StackPanel></Button>
                 </StackPanel>
             </DockPanel>
         </Border>
