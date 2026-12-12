@@ -35,13 +35,14 @@
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Foreground" Value="#F0F1F4"/>
-            <Setter Property="Background" Value="#202228"/>
-            <Setter Property="BorderBrush" Value="#454954"/>
+            <Setter Property="Background" Value="#202329"/>
+            <Setter Property="BorderBrush" Value="#383D47"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CaretBrush" Value="#F0F1F4"/>
             <Setter Property="SelectionBrush" Value="#3478D4"/>
-            <Setter Property="Padding" Value="10,7"/>
-            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="SnapsToDevicePixels" Value="True"/>
             <Style.Triggers>
@@ -62,7 +63,7 @@
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Foreground" Value="#F0F1F4"/>
             <Setter Property="Background" Value="#25282F"/>
-            <Setter Property="BorderBrush" Value="#454954"/>
+            <Setter Property="BorderBrush" Value="#383D47"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="10,7"/>
             <Setter Property="MinHeight" Value="40"/>
@@ -99,7 +100,7 @@
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="ToggleChrome" Property="BorderBrush" Value="#687486"/>
+                                                <Setter TargetName="ToggleChrome" Property="BorderBrush" Value="#596575"/>
                                                 <Setter TargetName="ToggleChrome" Property="Background" Value="#2B2F38"/>
                                             </Trigger>
                                             <Trigger Property="IsKeyboardFocused" Value="True">
@@ -167,11 +168,11 @@
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="#E5E7EC"/>
-            <Setter Property="Background" Value="#30343D"/>
-            <Setter Property="BorderBrush" Value="#505866"/>
+            <Setter Property="Background" Value="#2B3039"/>
+            <Setter Property="BorderBrush" Value="#414956"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="14,8"/>
-            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Padding" Value="16,9"/>
+            <Setter Property="MinHeight" Value="36"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="SnapsToDevicePixels" Value="True"/>
             <Setter Property="Template">
@@ -181,7 +182,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="4"
+                                CornerRadius="6"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -190,7 +191,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonChrome" Property="Background" Value="#3B424E"/>
+                                <Setter TargetName="ButtonChrome" Property="Background" Value="#353C47"/>
                                 <Setter TargetName="ButtonChrome" Property="BorderBrush" Value="#687486"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
@@ -209,7 +210,7 @@
         <Style TargetType="{x:Type DataGrid}">
             <Setter Property="Background" Value="#1E2026"/>
             <Setter Property="Foreground" Value="#D4D6DE"/>
-            <Setter Property="BorderBrush" Value="#30323A"/>
+            <Setter Property="BorderBrush" Value="#292E37"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="RowBackground" Value="#22252C"/>
             <Setter Property="AlternatingRowBackground" Value="#1E2026"/>
@@ -224,17 +225,17 @@
         </Style>
 
         <Style TargetType="{x:Type DataGridColumnHeader}">
-            <Setter Property="Background" Value="#292C34"/>
+            <Setter Property="Background" Value="#252A32"/>
             <Setter Property="Foreground" Value="#AEB5C2"/>
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Padding" Value="12,10"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
-            <Setter Property="BorderBrush" Value="#383C46"/>
+            <Setter Property="BorderBrush" Value="#303641"/>
         </Style>
 
         <Style TargetType="{x:Type DataGridCell}">
-            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Padding" Value="12,9"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Foreground" Value="#D4D6DE"/>
         </Style>
