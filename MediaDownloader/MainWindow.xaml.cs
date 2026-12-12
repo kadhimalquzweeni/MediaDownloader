@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Text;
 using System.Windows;
 using MediaDownloader.ViewModels;
 
@@ -18,23 +19,84 @@ public partial class MainWindow : Window
     private void ShowHistory_Click(object sender, RoutedEventArgs e) => MainContentTabs.SelectedIndex = 2;
     private void ShowSettings_Click(object sender, RoutedEventArgs e) => MainContentTabs.SelectedIndex = 3;
 
-    private void DownloadYtDlp_Click(object sender, RoutedEventArgs e) =>
-        OpenExternalUrl("https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe");
+    private void DownloadYtDlp_Click(object sender, RoutedEventArgs e)
+    {
+        var toolsDirectory = Path.Combine(AppContext.BaseDirectory, "tools");
+        var destination = Path.Combine(toolsDirectory, "yt-dlp.exe");
+        var script = $@"
+$ErrorActionPreference = 'Stop'
+$url = 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe'
+$tools = '{EscapePowerShellLiteral(toolsDirectory)}'
+$destination = '{EscapePowerShellLiteral(destination)}'
+try {{
+    New-Item -ItemType Directory -Force -Path $tools | Out-Null
+    Write-Host 'Downloading the latest yt-dlp for Windows...' -ForegroundColor Cyan
+    Invoke-WebRequest -Uri $url -OutFile $destination
+    Write-Host ""yt-dlp downloaded successfully: $destination"" -ForegroundColor Green
+}} catch {{
+    Write-Host ""Download failed: $($_.Exception.Message)"" -ForegroundColor Red
+}}
+";
+        RunPowerShell(script);
+    }
 
-    private void DownloadFfmpeg_Click(object sender, RoutedEventArgs e) =>
-        OpenExternalUrl("https://github.com/BtbN/FFmpeg-Builds/releases");
+    private void DownloadFfmpeg_Click(object sender, RoutedEventArgs e)
+    {
+        var toolsDirectory = Path.Combine(AppContext.BaseDirectory, "tools");
+        var script = $@"
+$ErrorActionPreference = 'Stop'
+$tools = '{EscapePowerShellLiteral(toolsDirectory)}'
+$temp = Join-Path $env:TEMP ('MediaDownloader-FFmpeg-' + [guid]::NewGuid().ToString('N'))
+try {{
+    New-Item -ItemType Directory -Force -Path $tools, $temp | Out-Null
+    Write-Host 'Finding the latest FFmpeg Windows build...' -ForegroundColor Cyan
+    $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest' -Headers @{{ 'User-Agent' = 'MediaDownloader' }}
+    $asset = $release.assets | Where-Object {{ $_.name -match 'win64-gpl.*\.zip$' }} | Select-Object -First 1
+    if (-not $asset) {{ throw 'Could not find a win64 GPL FFmpeg ZIP in the latest release.' }}
+    $archive = Join-Path $temp 'ffmpeg.zip'
+    Write-Host ""Downloading $($asset.name)..."" -ForegroundColor Cyan
+    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $archive
+    Write-Host 'Extracting FFmpeg...' -ForegroundColor Cyan
+    Expand-Archive -LiteralPath $archive -DestinationPath $temp -Force
+    $ffmpeg = Get-ChildItem -Path $temp -Filter 'ffmpeg.exe' -File -Recurse | Select-Object -First 1
+    if (-not $ffmpeg) {{ throw 'The downloaded archive did not contain ffmpeg.exe.' }}
+    Copy-Item -LiteralPath $ffmpeg.FullName -Destination (Join-Path $tools 'ffmpeg.exe') -Force
+    Write-Host ""FFmpeg downloaded successfully: $(Join-Path $tools 'ffmpeg.exe')"" -ForegroundColor Green
+}} catch {{
+    Write-Host ""Download failed: $($_.Exception.Message)"" -ForegroundColor Red
+}} finally {{
+    if (Test-Path $temp) {{ Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue }}
+}}
+";
+        RunPowerShell(script);
+    }
 
-    private void OpenExternalUrl(string url)
+    private static string EscapePowerShellLiteral(string value) => value.Replace("'", "''");
+
+    private void RunPowerShell(string script)
     {
         try
         {
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            var encodedCommand = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                UseShellExecute = true,
+                WorkingDirectory = AppContext.BaseDirectory
+            };
+            startInfo.ArgumentList.Add("-NoExit");
+            startInfo.ArgumentList.Add("-NoProfile");
+            startInfo.ArgumentList.Add("-ExecutionPolicy");
+            startInfo.ArgumentList.Add("Bypass");
+            startInfo.ArgumentList.Add("-EncodedCommand");
+            startInfo.ArgumentList.Add(encodedCommand);
+            Process.Start(startInfo);
         }
         catch (Exception exception)
         {
             MessageBox.Show(
                 this,
-                $"Could not open the download page.\\n\\n{exception.Message}",
+                $"Could not start PowerShell.\n\n{exception.Message}",
                 "MediaDownloader",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
