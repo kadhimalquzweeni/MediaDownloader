@@ -468,7 +468,7 @@
                                             </StackPanel>
                                         </Button>
                                     </WrapPanel>
-                                    <TextBlock Text="Download yt-dlp directly. FFmpeg opens its Windows builds page. Place yt-dlp.exe and ffmpeg.exe in the application's tools folder, or add them to PATH."
+                                    <TextBlock Text="Downloads run in PowerShell and save yt-dlp.exe or ffmpeg.exe to the application's tools folder. Keep the PowerShell window open until the download finishes."
                                                Foreground="#9298A5" FontSize="11"
                                                TextWrapping="Wrap" Margin="0,10,0,0"/>
                                 </StackPanel>
