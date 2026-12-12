@@ -18,6 +18,29 @@ public partial class MainWindow : Window
     private void ShowHistory_Click(object sender, RoutedEventArgs e) => MainContentTabs.SelectedIndex = 2;
     private void ShowSettings_Click(object sender, RoutedEventArgs e) => MainContentTabs.SelectedIndex = 3;
 
+    private void DownloadYtDlp_Click(object sender, RoutedEventArgs e) =>
+        OpenExternalUrl("https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe");
+
+    private void DownloadFfmpeg_Click(object sender, RoutedEventArgs e) =>
+        OpenExternalUrl("https://github.com/BtbN/FFmpeg-Builds/releases");
+
+    private void OpenExternalUrl(string url)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(
+                this,
+                $"Could not open the download page.\\n\\n{exception.Message}",
+                "MediaDownloader",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+    }
+
     private void OpenSavedFileLocation_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: string filePath } ||
