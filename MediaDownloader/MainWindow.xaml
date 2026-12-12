@@ -573,7 +573,6 @@
                                                         Padding="2"
                                                         Cursor="Hand"
                                                         ToolTip="Open the folder containing this file in File Explorer"
-                                                        IsEnabled="{Binding FilePath, Converter={x:Static ObjectDataProvider.IsNotNull}}"
                                                         >
                                                     <TextBlock Text="{Binding FilePath, TargetNullValue=File location unavailable}"
                                                                Foreground="#79AFFF"
