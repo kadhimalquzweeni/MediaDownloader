@@ -319,64 +319,174 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <StackPanel Margin="0,0,0,18">
-                            <TextBlock Text="Downloads" FontSize="25" FontWeight="Bold"
-                                       Foreground="White"/>
-                            <TextBlock Text="Monitor active downloads and manage queued items."
-                                       Foreground="#9298A5" FontSize="12" Margin="0,6,0,0"/>
-                        </StackPanel>
-                        <Border Grid.Row="1" Style="{StaticResource PanelCard}" Padding="10">
-                            <DataGrid Style="{StaticResource DownloadsDataGrid}" ItemsSource="{Binding DownloadQueue}"
-                                      SelectedItem="{Binding SelectedDownload, Mode=TwoWay}"
-                                      AlternationCount="2">
-                                <DataGrid.CellStyle>
-                                    <Style TargetType="{x:Type DataGridCell}">
-                                        <Setter Property="BorderThickness" Value="0"/>
-                                        <Setter Property="Padding" Value="8,6"/>
-                                        <Setter Property="Foreground" Value="#D4D6DE"/>
-                                        <Setter Property="Background" Value="Transparent"/>
-                                        <Style.Triggers>
-                                            <Trigger Property="IsSelected" Value="True">
-                                                <Setter Property="Background" Value="#284A70"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </DataGrid.CellStyle>
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="TITLE" Binding="{Binding Title}" Width="2*"/>
-                                    <DataGridTextColumn Header="FORMAT" Binding="{Binding FormatId}" Width="85"/>
-                                    <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="110"/>
-                                    <DataGridTemplateColumn Header="PROGRESS" Width="170">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <ProgressBar Minimum="0" Maximum="100"
-                                                                 Value="{Binding Progress}" Height="7"/>
-                                                    <TextBlock Text="{Binding ProgressDisplay}"
-                                                               Foreground="#9298A5" FontSize="10"
-                                                               Margin="0,4,0,0"/>
-                                                </StackPanel>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="SPEED" Binding="{Binding Speed}" Width="100"/>
-                                    <DataGridTextColumn Header="ETA" Binding="{Binding Eta}" Width="75"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </Border>
-                        <DockPanel Grid.Row="2" Margin="0,14,0,0">
-                            <TextBlock Text="{Binding SelectedDownload.ErrorMessage}"
-                                       Foreground="#F07878" TextTrimming="CharacterEllipsis"
-                                       VerticalAlignment="Center"/>
-                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                                <Button Command="{Binding CancelSelectedDownloadCommand}" Style="{StaticResource QuietButton}" Margin="0,0,8,0"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/x.svg, AppName=MediaDownloader}"/><TextBlock Text="Cancel" Margin="7,0,0,0"/></StackPanel></Button>
-                                <Button Command="{Binding RetrySelectedDownloadCommand}" Style="{StaticResource QuietButton}" Margin="0,0,8,0"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/refresh-cw.svg, AppName=MediaDownloader}"/><TextBlock Text="Retry" Margin="7,0,0,0"/></StackPanel></Button>
-                                <Button Command="{Binding RemoveSelectedDownloadCommand}" Style="{StaticResource QuietButton}"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/trash.svg, AppName=MediaDownloader}"/><TextBlock Text="Remove" Margin="7,0,0,0"/></StackPanel></Button>
+
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Downloads" FontSize="25" FontWeight="Bold"
+                                           Foreground="White"/>
+                                <TextBlock Text="Your queue, progress and download controls."
+                                           Foreground="#9298A5" FontSize="12" Margin="0,6,0,0"/>
                             </StackPanel>
-                        </DockPanel>
+                            <Border Grid.Column="1" Background="#242831" BorderBrush="#343A45"
+                                    BorderThickness="1" CornerRadius="7" Padding="13,8"
+                                    VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Image Width="15" Height="15" Stretch="Uniform"
+                                           Source="{svgc:SvgImage Source=/Assets/Icons/download.svg, AppName=MediaDownloader}"/>
+                                    <TextBlock Text="{Binding DownloadQueue.Count, StringFormat={}{0} queued}"
+                                               Foreground="#D4D6DE" FontSize="11" FontWeight="SemiBold"
+                                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2.1*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="1*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Style="{StaticResource PanelCard}" Padding="8">
+                                <ListBox ItemsSource="{Binding DownloadQueue}"
+                                         SelectedItem="{Binding SelectedDownload, Mode=TwoWay}"
+                                         Background="Transparent" BorderThickness="0"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="{x:Type ListBoxItem}">
+                                            <Setter Property="Padding" Value="0"/>
+                                            <Setter Property="Margin" Value="0,0,0,6"/>
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                                        <Border x:Name="ItemChrome" Background="{TemplateBinding Background}"
+                                                                CornerRadius="6" Padding="10,9">
+                                                            <ContentPresenter/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsSelected" Value="True">
+                                                                <Setter TargetName="ItemChrome" Property="Background" Value="#293D56"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="ItemChrome" Property="Background" Value="#292E38"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Title}" Foreground="#F0F1F4"
+                                                               FontSize="12" FontWeight="SemiBold"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Status}"
+                                                               Foreground="#AAB2C0" FontSize="10"
+                                                               VerticalAlignment="Center"/>
+                                                </Grid>
+                                                <Grid Grid.Row="1" Margin="0,9,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <ProgressBar Value="{Binding Progress}" Minimum="0" Maximum="100"
+                                                                 Height="5" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding ProgressDisplay}"
+                                                               Foreground="#9298A5" FontSize="10"
+                                                               Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Border>
+
+                            <Border Grid.Column="2" Style="{StaticResource PanelCard}" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="SELECTED DOWNLOAD" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="{Binding SelectedDownload.Title, TargetNullValue=Select a download}"
+                                               Foreground="#F0F1F4" FontSize="16" FontWeight="SemiBold"
+                                               TextWrapping="Wrap" MaxHeight="76"/>
+                                    <Border Height="1" Background="#30323A" Margin="0,16,0,14"/>
+                                    <TextBlock Text="STATUS" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="{Binding SelectedDownload.Status, TargetNullValue=No download selected}"
+                                               Foreground="#D4D6DE" FontSize="12" Margin="0,0,0,14"/>
+                                    <TextBlock Text="PROGRESS" Style="{StaticResource FieldLabel}"/>
+                                    <ProgressBar Value="{Binding SelectedDownload.Progress}" Minimum="0"
+                                                 Maximum="100" Height="8"/>
+                                    <TextBlock Text="{Binding SelectedDownload.ProgressDisplay, TargetNullValue=—}"
+                                               Foreground="#9298A5" FontSize="11" Margin="0,7,0,14"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="SPEED" Style="{StaticResource FieldLabel}"/>
+                                            <TextBlock Text="{Binding SelectedDownload.Speed, TargetNullValue=—}"
+                                                       Foreground="#D4D6DE" FontSize="12"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="TIME LEFT" Style="{StaticResource FieldLabel}"/>
+                                            <TextBlock Text="{Binding SelectedDownload.Eta, TargetNullValue=—}"
+                                                       Foreground="#D4D6DE" FontSize="12"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="{Binding SelectedDownload.ErrorMessage}"
+                                               Foreground="#F07878" FontSize="11" TextWrapping="Wrap"
+                                               Margin="0,14,0,0"/>
+                                    <Border Height="1" Background="#30323A" Margin="0,16,0,14"/>
+                                    <TextBlock Text="ACTIONS" Style="{StaticResource FieldLabel}"/>
+                                    <Button Command="{Binding CancelSelectedDownloadCommand}"
+                                            Style="{StaticResource QuietButton}" HorizontalAlignment="Stretch"
+                                            Margin="0,0,0,8">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Image Width="14" Height="14" Stretch="Uniform"
+                                                   Source="{svgc:SvgImage Source=/Assets/Icons/x.svg, AppName=MediaDownloader}"/>
+                                            <TextBlock Text="Cancel download" Margin="8,0,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding RetrySelectedDownloadCommand}"
+                                            Style="{StaticResource QuietButton}" HorizontalAlignment="Stretch"
+                                            Margin="0,0,0,8">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Image Width="14" Height="14" Stretch="Uniform"
+                                                   Source="{svgc:SvgImage Source=/Assets/Icons/refresh-cw.svg, AppName=MediaDownloader}"/>
+                                            <TextBlock Text="Retry download" Margin="8,0,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding RemoveSelectedDownloadCommand}"
+                                            Style="{StaticResource QuietButton}" HorizontalAlignment="Stretch">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Image Width="14" Height="14" Stretch="Uniform"
+                                                   Source="{svgc:SvgImage Source=/Assets/Icons/trash.svg, AppName=MediaDownloader}"/>
+                                            <TextBlock Text="Remove from queue" Margin="8,0,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
                     </Grid>
                 </TabItem>
 
