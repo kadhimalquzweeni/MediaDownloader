@@ -158,7 +158,7 @@ try {{
                 if (File.Exists(fullPath))
                     Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{fullPath}\"") { UseShellExecute = true });
                 else
-                    Process.Start(new ProcessStartInfo("explorer.exe", $"\"{folder}\"") { UseShellExecute = true });
+                    Process.Start(new ProcessStartInfo("explorer.exe", $"{(char)34}{folder}{(char)34}") { UseShellExecute = true });
             }
             else
                 MessageBox.Show(this, "The saved location could not be found.", "MediaDownloader",
@@ -215,7 +215,7 @@ try {{
             var fullPath = Path.GetFullPath(filePath);
             if (File.Exists(fullPath))
             {
-                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\\"{fullPath}\\"")
+                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,{(char)34}{fullPath}{(char)34}")
                 {
                     UseShellExecute = true
                 });
