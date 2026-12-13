@@ -19,6 +19,24 @@ public sealed record DownloadHistoryEntry(
         ".mp3", ".m4a", ".aac", ".wav", ".flac", ".opus", ".ogg", ".wma"
     };
 
+    public HistoryDateGroup DateGroup
+    {
+        get
+        {
+            var completedDate = CompletedAt.LocalDateTime.Date;
+            var today = DateTime.Today;
+            if (completedDate == today) return new HistoryDateGroup(0, "Today");
+            if (completedDate == today.AddDays(-1)) return new HistoryDateGroup(1, "Yesterday");
+
+            var startOfWeek = today.AddDays(-((7 + (int)today.DayOfWeek - (int)DayOfWeek.Monday) % 7));
+            if (completedDate >= startOfWeek) return new HistoryDateGroup(2, "This week");
+            if (completedDate.Year == today.Year && completedDate.Month == today.Month)
+                return new HistoryDateGroup(3, "This month");
+
+            return new HistoryDateGroup(4, "Earlier");
+        }
+    }
+
     public bool FileExists => !string.IsNullOrWhiteSpace(FilePath) &&
                               (File.Exists(FilePath) || Directory.Exists(FilePath));
 
@@ -69,4 +87,13 @@ public sealed record DownloadHistoryEntry(
         try { return Path.GetExtension(FilePath); }
         catch (ArgumentException) { return string.Empty; }
     }
+}
+
+
+public sealed record HistoryDateGroup(int Order, string Label) : IComparable<HistoryDateGroup>
+{
+    public int CompareTo(HistoryDateGroup? other) =>
+        other is null ? 1 : Order.CompareTo(other.Order);
+
+    public override string ToString() => Label;
 }
