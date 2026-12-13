@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.IO;
 using System.Collections.ObjectModel;
+using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MediaDownloader.Models;
@@ -36,6 +37,11 @@ public partial class MainViewModel : ObservableObject
         OutputDirectory = _settingsService.Load().OutputDirectory;
         foreach (var entry in _historyService.Load())
             DownloadHistory.Add(entry);
+
+        HistoryView = CollectionViewSource.GetDefaultView(DownloadHistory);
+        HistoryView.Filter = FilterHistoryEntry;
+        ApplyHistorySort();
+        DownloadHistory.CollectionChanged += (_, _) => NotifyHistoryStatisticsChanged();
 
         StatusMessage = _ytDlpService.TryGetExecutablePath(out _)
             ? "Ready. Paste a media URL to inspect it."
@@ -74,6 +80,127 @@ public partial class MainViewModel : ObservableObject
 
     public ObservableCollection<DownloadItem> DownloadQueue { get; } = [];
     public ObservableCollection<DownloadHistoryEntry> DownloadHistory { get; } = [];
+    public ICollectionView HistoryView { get; }
+
+    public string[] HistoryFormatOptions { get; } = ["All formats", "Video", "Audio"];
+    public string[] HistoryDateOptions { get; } = ["All time", "Today", "This week", "This month"];
+    public string[] HistoryAvailabilityOptions { get; } = ["All files", "Available", "Missing"];
+    public string[] HistorySortOptions { get; } = ["Newest first", "Oldest first", "Title A–Z", "Title Z–A"];
+
+    [ObservableProperty]
+    private string historySearchText = string.Empty;
+
+    [ObservableProperty]
+    private string historyFormatFilter = "All formats";
+
+    [ObservableProperty]
+    private string historyDateFilter = "All time";
+
+    [ObservableProperty]
+    private string historyAvailabilityFilter = "All files";
+
+    [ObservableProperty]
+    private string historySortOrder = "Newest first";
+
+    [ObservableProperty]
+    private DownloadHistoryEntry? selectedHistoryEntry;
+
+    public int HistoryTotalCount => DownloadHistory.Count;
+    public int HistoryVideoCount => DownloadHistory.Count(entry => entry.FileTypeDisplay == "Video");
+    public int HistoryAudioCount => DownloadHistory.Count(entry => entry.FileTypeDisplay == "Audio");
+    public int HistoryAvailableCount => DownloadHistory.Count(entry => entry.FileExists);
+    public string HistoryCountLabel => $"{HistoryView.Cast<object>().Count()} of {HistoryTotalCount} downloads";
+
+    partial void OnHistorySearchTextChanged(string value) => RefreshHistoryView();
+    partial void OnHistoryFormatFilterChanged(string value) => RefreshHistoryView();
+    partial void OnHistoryDateFilterChanged(string value) => RefreshHistoryView();
+    partial void OnHistoryAvailabilityFilterChanged(string value) => RefreshHistoryView();
+    partial void OnHistorySortOrderChanged(string value) => ApplyHistorySort();
+
+    private void RefreshHistoryView()
+    {
+        HistoryView.Refresh();
+        OnPropertyChanged(nameof(HistoryCountLabel));
+    }
+
+    private void ApplyHistorySort()
+    {
+        if (HistoryView is null)
+            return;
+
+        HistoryView.SortDescriptions.Clear();
+        switch (HistorySortOrder)
+        {
+            case "Oldest first":
+                HistoryView.SortDescriptions.Add(new SortDescription(nameof(DownloadHistoryEntry.CompletedAt), ListSortDirection.Ascending));
+                break;
+            case "Title A–Z":
+                HistoryView.SortDescriptions.Add(new SortDescription(nameof(DownloadHistoryEntry.Title), ListSortDirection.Ascending));
+                break;
+            case "Title Z–A":
+                HistoryView.SortDescriptions.Add(new SortDescription(nameof(DownloadHistoryEntry.Title), ListSortDirection.Descending));
+                break;
+            default:
+                HistoryView.SortDescriptions.Add(new SortDescription(nameof(DownloadHistoryEntry.CompletedAt), ListSortDirection.Descending));
+                break;
+        }
+
+        HistoryView.Refresh();
+        OnPropertyChanged(nameof(HistoryCountLabel));
+    }
+
+    private bool FilterHistoryEntry(object item)
+    {
+        if (item is not DownloadHistoryEntry entry)
+            return false;
+
+        if (!string.IsNullOrWhiteSpace(HistorySearchText))
+        {
+            var search = HistorySearchText.Trim();
+            if (!entry.Title.Contains(search, StringComparison.OrdinalIgnoreCase) &&
+                !entry.Url.Contains(search, StringComparison.OrdinalIgnoreCase) &&
+                !(entry.FilePath?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false))
+                return false;
+        }
+
+        if (HistoryFormatFilter == "Video" && entry.FileTypeDisplay != "Video")
+            return false;
+        if (HistoryFormatFilter == "Audio" && entry.FileTypeDisplay != "Audio")
+            return false;
+
+        var localCompletedAt = entry.CompletedAt.LocalDateTime;
+        var now = DateTime.Now;
+        if (HistoryDateFilter == "Today" && localCompletedAt.Date != now.Date)
+            return false;
+        if (HistoryDateFilter == "This week")
+        {
+            var startOfWeek = now.Date.AddDays(-((7 + (int)now.DayOfWeek - (int)DayOfWeek.Monday) % 7));
+            if (localCompletedAt < startOfWeek)
+                return false;
+        }
+        if (HistoryDateFilter == "This month" &&
+            (localCompletedAt.Year != now.Year || localCompletedAt.Month != now.Month))
+            return false;
+
+        if (HistoryAvailabilityFilter == "Available" && !entry.FileExists)
+            return false;
+        if (HistoryAvailabilityFilter == "Missing" && entry.FileExists)
+            return false;
+
+        return true;
+    }
+
+    private void NotifyHistoryStatisticsChanged()
+    {
+        OnPropertyChanged(nameof(HistoryTotalCount));
+        OnPropertyChanged(nameof(HistoryVideoCount));
+        OnPropertyChanged(nameof(HistoryAudioCount));
+        OnPropertyChanged(nameof(HistoryAvailableCount));
+        RefreshHistoryView();
+    }
+
+    [RelayCommand]
+    private void ClearHistorySearch() => HistorySearchText = string.Empty;
 
     partial void OnMediaChanged(MediaMetadata? value) => EnqueueDownloadCommand.NotifyCanExecuteChanged();
     partial void OnSelectedFormatChanged(MediaFormat? value) => EnqueueDownloadCommand.NotifyCanExecuteChanged();
@@ -247,6 +374,7 @@ public partial class MainViewModel : ObservableObject
                     var historyEntry = new DownloadHistoryEntry(
                         item.Title, item.Url, item.FormatId, item.FilePath, DateTimeOffset.Now);
                     DownloadHistory.Insert(0, historyEntry);
+                    NotifyHistoryStatisticsChanged();
                     try
                     {
                         await _historyService.AddAsync(historyEntry);
