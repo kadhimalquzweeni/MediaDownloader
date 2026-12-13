@@ -588,50 +588,118 @@
                             </Grid>
                         </Border>
 
-                        <Border Grid.Row="3" Style="{StaticResource PanelCard}" Padding="8">
-                            <DataGrid ItemsSource="{Binding HistoryView}"
-                                      SelectedItem="{Binding SelectedHistoryEntry}"
-                                      Style="{StaticResource DownloadsDataGrid}"
-                                      AutoGenerateColumns="False"
-                                      IsReadOnly="True"
-                                      CanUserSortColumns="True"
-                                      AlternationCount="2">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="COMPLETED"
-                                        Binding="{Binding CompletedAt, StringFormat={}{0:dd MMM yyyy HH:mm}}"
-                                        Width="155"/>
-                                    <DataGridTextColumn Header="TITLE" Binding="{Binding Title}"
-                                                        Width="2.2*"/>
-                                    <DataGridTextColumn Header="TYPE" Binding="{Binding FileTypeDisplay}"
-                                                        Width="85"/>
-                                    <DataGridTextColumn Header="SIZE" Binding="{Binding FileSizeDisplay}"
-                                                        Width="90"/>
-                                    <DataGridTextColumn Header="AVAILABILITY"
-                                                        Binding="{Binding AvailabilityDisplay}"
-                                                        Width="115"/>
-                                    <DataGridTemplateColumn Header="SAVED LOCATION" Width="2.4*">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <Button Click="OpenSavedFileLocation_Click"
-                                                        Tag="{Binding FilePath}"
-                                                        HorizontalAlignment="Left"
-                                                        Background="Transparent"
-                                                        BorderThickness="0"
-                                                        Padding="2"
-                                                        Cursor="Hand"
-                                                        ToolTip="Open the folder containing this file in File Explorer">
-                                                    <TextBlock Text="{Binding FilePath, TargetNullValue=Location unavailable}"
-                                                               Foreground="#79AFFF"
-                                                               TextDecorations="Underline"
-                                                               TextTrimming="CharacterEllipsis"
-                                                               VerticalAlignment="Center"/>
-                                                </Button>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </Border>
+                        <Grid Grid.Row="3">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2.1*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="1*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Style="{StaticResource PanelCard}" Padding="8">
+                                <DataGrid x:Name="HistoryDataGrid"
+                                          ItemsSource="{Binding HistoryView}"
+                                          SelectedItem="{Binding SelectedHistoryEntry, Mode=TwoWay}"
+                                          Style="{StaticResource DownloadsDataGrid}"
+                                          AutoGenerateColumns="False"
+                                          IsReadOnly="True"
+                                          CanUserSortColumns="True"
+                                          AlternationCount="2"
+                                          SelectionMode="Single"
+                                          MouseDoubleClick="OpenHistoryFile_Click">
+                                    <DataGrid.RowStyle>
+                                        <Style TargetType="{x:Type DataGridRow}">
+                                            <Setter Property="ContextMenu">
+                                                <Setter.Value>
+                                                    <ContextMenu>
+                                                        <MenuItem Header="Open file" Click="OpenHistoryFile_Click"/>
+                                                        <MenuItem Header="Open containing folder" Click="OpenHistoryFolder_Click"/>
+                                                        <Separator/>
+                                                        <MenuItem Header="Copy file path" Click="CopyHistoryPath_Click"/>
+                                                        <MenuItem Header="Copy source URL" Click="CopyHistoryUrl_Click"/>
+                                                        <Separator/>
+                                                        <MenuItem Header="Delete downloaded file…" Click="DeleteHistoryFile_Click"/>
+                                                    </ContextMenu>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </DataGrid.RowStyle>
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="COMPLETED"
+                                            Binding="{Binding CompletedAt, StringFormat={}{0:dd MMM yyyy HH:mm}}"
+                                            Width="145"/>
+                                        <DataGridTextColumn Header="TITLE" Binding="{Binding Title}"
+                                                            Width="2.1*"/>
+                                        <DataGridTextColumn Header="TYPE" Binding="{Binding FileTypeDisplay}"
+                                                            Width="75"/>
+                                        <DataGridTextColumn Header="SIZE" Binding="{Binding FileSizeDisplay}"
+                                                            Width="80"/>
+                                        <DataGridTextColumn Header="STATUS" Binding="{Binding AvailabilityDisplay}"
+                                                            Width="95"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+
+                            <Border Grid.Column="2" Style="{StaticResource PanelCard}" Padding="18">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <StackPanel>
+                                        <TextBlock Text="SELECTED DOWNLOAD" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="{Binding SelectedHistoryEntry.Title, TargetNullValue=Select a history entry}"
+                                                   Foreground="#F0F1F4" FontSize="16" FontWeight="SemiBold"
+                                                   TextWrapping="Wrap"/>
+                                        <Border Height="1" Background="#30323A" Margin="0,16,0,14"/>
+                                        <TextBlock Text="FILE STATUS" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="{Binding SelectedHistoryEntry.AvailabilityDisplay, TargetNullValue=—}"
+                                                   Foreground="#D4D6DE" FontSize="12" Margin="0,0,0,14"/>
+                                        <TextBlock Text="FORMAT" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="{Binding SelectedHistoryEntry.FormatId, TargetNullValue=—}"
+                                                   Foreground="#D4D6DE" FontSize="12" Margin="0,0,0,14"/>
+                                        <TextBlock Text="COMPLETED" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="{Binding SelectedHistoryEntry.CompletedAt, StringFormat={}{0:dd MMM yyyy, HH:mm}, TargetNullValue=—}"
+                                                   Foreground="#D4D6DE" FontSize="12" Margin="0,0,0,14"/>
+                                        <TextBlock Text="FILE SIZE" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="{Binding SelectedHistoryEntry.FileSizeDisplay, TargetNullValue=—}"
+                                                   Foreground="#D4D6DE" FontSize="12" Margin="0,0,0,14"/>
+                                        <TextBlock Text="SAVED LOCATION" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="{Binding SelectedHistoryEntry.FilePath, TargetNullValue=Location unavailable}"
+                                                   Foreground="#9298A5" FontSize="11" TextWrapping="Wrap"
+                                                   Margin="0,0,0,14"/>
+                                        <TextBlock Text="SOURCE URL" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="{Binding SelectedHistoryEntry.Url, TargetNullValue=—}"
+                                                   Foreground="#9298A5" FontSize="11" TextWrapping="Wrap"
+                                                   Margin="0,0,0,14"/>
+                                        <Border Height="1" Background="#30323A" Margin="0,2,0,14"/>
+                                        <TextBlock Text="ACTIONS" Style="{StaticResource FieldLabel}"/>
+                                        <Button Click="OpenHistoryFile_Click" Style="{StaticResource PrimaryButton}"
+                                                HorizontalAlignment="Stretch" Margin="0,0,0,8">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <TextBlock Text="Open file"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Click="OpenHistoryFolder_Click" Style="{StaticResource QuietButton}"
+                                                HorizontalAlignment="Stretch" Margin="0,0,0,8">
+                                            <TextBlock Text="Open containing folder"/>
+                                        </Button>
+                                        <Button Click="CopyHistoryPath_Click" Style="{StaticResource QuietButton}"
+                                                HorizontalAlignment="Stretch" Margin="0,0,0,8">
+                                            <TextBlock Text="Copy file path"/>
+                                        </Button>
+                                        <Button Click="CopyHistoryUrl_Click" Style="{StaticResource QuietButton}"
+                                                HorizontalAlignment="Stretch" Margin="0,0,0,8">
+                                            <TextBlock Text="Copy source URL"/>
+                                        </Button>
+                                        <Button Command="{Binding RemoveSelectedHistoryEntryCommand}"
+                                                Style="{StaticResource QuietButton}" HorizontalAlignment="Stretch"
+                                                Margin="0,0,0,8">
+                                            <TextBlock Text="Remove from history"/>
+                                        </Button>
+                                        <Button Click="DeleteHistoryFile_Click" Style="{StaticResource QuietButton}"
+                                                HorizontalAlignment="Stretch">
+                                            <TextBlock Text="Delete downloaded file…"/>
+                                        </Button>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Border>
+                        </Grid>
                     </Grid>
                 </TabItem>
 
