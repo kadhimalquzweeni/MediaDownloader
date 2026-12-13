@@ -641,7 +641,7 @@
                                          DataGridTextColumn only defines displayed values; it has no Click event. -->
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="COMPLETED"
-                                                            Binding="{Binding CompletedAt, StringFormat={}{0:dd MMM yyyy HH:mm}}"
+                                                            Binding="{Binding CompletedAt}"
                                                             Width="145"/>
                                         <DataGridTextColumn Header="TITLE"
                                                             Binding="{Binding Title}"
