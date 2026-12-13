@@ -202,6 +202,37 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void ClearHistorySearch() => HistorySearchText = string.Empty;
 
+    [RelayCommand]
+    private async Task RemoveSelectedHistoryEntryAsync()
+    {
+        if (SelectedHistoryEntry is not { } entry)
+            return;
+
+        try
+        {
+            await _historyService.RemoveAsync(entry);
+            DownloadHistory.Remove(entry);
+            SelectedHistoryEntry = null;
+            NotifyHistoryStatisticsChanged();
+            StatusMessage = "Removed the download from history. The saved file was not deleted.";
+            await _logService.WriteAsync("INFO", $"Removed history entry: {entry.Title}.");
+        }
+        catch (Exception exception)
+        {
+            StatusMessage = "Could not update download history.";
+            await _logService.WriteAsync("ERROR", $"Could not remove history entry: {entry.Title}.", exception);
+        }
+    }
+
+    public void RefreshHistoryFileInformation()
+    {
+        OnPropertyChanged(nameof(HistoryTotalCount));
+        OnPropertyChanged(nameof(HistoryVideoCount));
+        OnPropertyChanged(nameof(HistoryAudioCount));
+        OnPropertyChanged(nameof(HistoryAvailableCount));
+        RefreshHistoryView();
+    }
+
     partial void OnMediaChanged(MediaMetadata? value) => EnqueueDownloadCommand.NotifyCanExecuteChanged();
     partial void OnSelectedFormatChanged(MediaFormat? value) => EnqueueDownloadCommand.NotifyCanExecuteChanged();
     partial void OnOutputDirectoryChanged(string value)
