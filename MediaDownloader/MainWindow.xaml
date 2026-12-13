@@ -637,17 +637,23 @@
                                             </Setter>
                                         </Style>
                                     </DataGrid.RowStyle>
+                                    <!-- Row actions are handled by the DataGrid and its row context menu.
+                                         DataGridTextColumn only defines displayed values; it has no Click event. -->
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="COMPLETED"
-                                            Binding="{Binding CompletedAt, StringFormat={}{0:dd MMM yyyy HH:mm}}"
-                                            Width="145"/>
-                                        <DataGridTextColumn Header="TITLE" Binding="{Binding Title}"
+                                                            Binding="{Binding CompletedAt, StringFormat={}{0:dd MMM yyyy HH:mm}}"
+                                                            Width="145"/>
+                                        <DataGridTextColumn Header="TITLE"
+                                                            Binding="{Binding Title}"
                                                             Width="2.1*"/>
-                                        <DataGridTextColumn Header="TYPE" Binding="{Binding FileTypeDisplay}"
+                                        <DataGridTextColumn Header="TYPE"
+                                                            Binding="{Binding FileTypeDisplay}"
                                                             Width="75"/>
-                                        <DataGridTextColumn Header="SIZE" Binding="{Binding FileSizeDisplay}"
+                                        <DataGridTextColumn Header="SIZE"
+                                                            Binding="{Binding FileSizeDisplay}"
                                                             Width="80"/>
-                                        <DataGridTextColumn Header="STATUS" Binding="{Binding AvailabilityDisplay}"
+                                        <DataGridTextColumn Header="STATUS"
+                                                            Binding="{Binding AvailabilityDisplay}"
                                                             Width="95"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
