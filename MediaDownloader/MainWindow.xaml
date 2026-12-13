@@ -625,7 +625,7 @@
                                             <Setter Property="ContextMenu">
                                                 <Setter.Value>
                                                     <ContextMenu>
-                                                        <MenuItem Header="Open file" Click="OpenHistoryFile_Click"/>
+                                                        <MenuItem Header="Open file"/>
                                                         <MenuItem Header="Open containing folder" Click="OpenHistoryFolder_Click"/>
                                                         <Separator/>
                                                         <MenuItem Header="Copy file path" Click="CopyHistoryPath_Click"/>
