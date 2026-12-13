@@ -204,6 +204,43 @@ try {{
         catch (Exception exception) { ShowHistoryActionError("delete the downloaded file", exception); }
     }
 
+    private void OpenSavedFileLocation_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string filePath } ||
+            string.IsNullOrWhiteSpace(filePath))
+            return;
+
+        try
+        {
+            var fullPath = Path.GetFullPath(filePath);
+            if (File.Exists(fullPath))
+            {
+                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\\"{fullPath}\\"")
+                {
+                    UseShellExecute = true
+                });
+                return;
+            }
+
+            var folder = Directory.Exists(fullPath)
+                ? fullPath
+                : Path.GetDirectoryName(fullPath);
+
+            if (!string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder))
+                Process.Start(new ProcessStartInfo("explorer.exe", $"\"{folder}\"")
+                {
+                    UseShellExecute = true
+                });
+            else
+                MessageBox.Show(this, "The saved file location could not be found.", "MediaDownloader",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception exception)
+        {
+            ShowHistoryActionError("open the saved file location", exception);
+        }
+    }
+
     private void ShowHistoryActionError(string action, Exception exception) =>
         MessageBox.Show(this, $"Could not {action}.\n\n{exception.Message}",
             "MediaDownloader", MessageBoxButton.OK, MessageBoxImage.Warning);
