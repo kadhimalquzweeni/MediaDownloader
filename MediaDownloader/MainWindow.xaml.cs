@@ -103,47 +103,106 @@ try {{
         }
     }
 
-    private void OpenSavedFileLocation_Click(object sender, RoutedEventArgs e)
+    private DownloadHistoryEntry? GetHistoryEntryFromContextMenu(object sender)
     {
-        if (sender is not FrameworkElement { Tag: string filePath } ||
-            string.IsNullOrWhiteSpace(filePath))
+        if (sender is FrameworkElement { DataContext: DownloadHistoryEntry directEntry })
+            return directEntry;
+
+        if (sender is FrameworkElement { Parent: ContextMenu menu } &&
+            menu.PlacementTarget is DataGridRow row &&
+            row.Item is DownloadHistoryEntry rowEntry)
+            return rowEntry;
+
+        if (sender is MenuItem { Parent: ContextMenu contextMenu } &&
+            contextMenu.PlacementTarget is DataGridRow contextRow &&
+            contextRow.Item is DownloadHistoryEntry contextEntry)
+            return contextEntry;
+
+        return (DataContext as MainViewModel)?.SelectedHistoryEntry;
+    }
+
+    private DownloadHistoryEntry? GetSelectedHistoryEntry() =>
+        (DataContext as MainViewModel)?.SelectedHistoryEntry;
+
+    private void OpenHistoryFile_Click(object sender, RoutedEventArgs e)
+    {
+        var entry = GetHistoryEntryFromContextMenu(sender) ?? GetSelectedHistoryEntry();
+        if (entry is null || string.IsNullOrWhiteSpace(entry.FilePath) || !File.Exists(entry.FilePath))
+        {
+            MessageBox.Show(this, "The downloaded file could not be found.", "MediaDownloader",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(entry.FilePath) { UseShellExecute = true });
+        }
+        catch (Exception exception) { ShowHistoryActionError("open the file", exception); }
+    }
+
+    private void OpenHistoryFolder_Click(object sender, RoutedEventArgs e)
+    {
+        var entry = GetHistoryEntryFromContextMenu(sender) ?? GetSelectedHistoryEntry();
+        if (entry is null || string.IsNullOrWhiteSpace(entry.FilePath))
             return;
 
         try
         {
-            var fullPath = Path.GetFullPath(filePath);
-            var directory = Path.GetDirectoryName(fullPath);
-
-            if (File.Exists(fullPath))
+            var fullPath = Path.GetFullPath(entry.FilePath);
+            var folder = File.Exists(fullPath) ? Path.GetDirectoryName(fullPath) : fullPath;
+            if (!string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder))
             {
-                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{fullPath}\"")
-                {
-                    UseShellExecute = true
-                });
+                if (File.Exists(fullPath))
+                    Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{fullPath}\"") { UseShellExecute = true });
+                else
+                    Process.Start(new ProcessStartInfo("explorer.exe", $"\"{folder}\"") { UseShellExecute = true });
             }
-            else if (!string.IsNullOrWhiteSpace(directory) && Directory.Exists(directory))
-            {
-                Process.Start(new ProcessStartInfo("explorer.exe", $"\"{directory}\"")
-                {
-                    UseShellExecute = true
-                });
-            }
-            else if (Directory.Exists(fullPath))
-            {
-                Process.Start(new ProcessStartInfo("explorer.exe", $"\"{fullPath}\"")
-                {
-                    UseShellExecute = true
-                });
-            }
+            else
+                MessageBox.Show(this, "The saved location could not be found.", "MediaDownloader",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
         }
-        catch (Exception exception)
-        {
-            MessageBox.Show(
-                this,
-                $"Could not open the saved file location.\n\n{exception.Message}",
-                "MediaDownloader",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-        }
+        catch (Exception exception) { ShowHistoryActionError("open the containing folder", exception); }
     }
+
+    private void CopyHistoryPath_Click(object sender, RoutedEventArgs e)
+    {
+        var entry = GetHistoryEntryFromContextMenu(sender) ?? GetSelectedHistoryEntry();
+        if (!string.IsNullOrWhiteSpace(entry?.FilePath))
+            Clipboard.SetText(entry.FilePath);
+    }
+
+    private void CopyHistoryUrl_Click(object sender, RoutedEventArgs e)
+    {
+        var entry = GetHistoryEntryFromContextMenu(sender) ?? GetSelectedHistoryEntry();
+        if (!string.IsNullOrWhiteSpace(entry?.Url))
+            Clipboard.SetText(entry.Url);
+    }
+
+    private void DeleteHistoryFile_Click(object sender, RoutedEventArgs e)
+    {
+        var entry = GetHistoryEntryFromContextMenu(sender) ?? GetSelectedHistoryEntry();
+        if (entry is null || string.IsNullOrWhiteSpace(entry.FilePath) || !File.Exists(entry.FilePath))
+            return;
+
+        var result = MessageBox.Show(this,
+            $"Permanently delete this file from your computer?\n\n{entry.FilePath}\n\nThis cannot be undone. The history entry will remain.",
+            "Delete downloaded file", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        try
+        {
+            File.Delete(entry.FilePath);
+            (DataContext as MainViewModel)?.RefreshHistoryFileInformation();
+            MessageBox.Show(this, "The downloaded file was deleted. Its history entry has been kept.",
+                "MediaDownloader", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception exception) { ShowHistoryActionError("delete the downloaded file", exception); }
+    }
+
+    private void ShowHistoryActionError(string action, Exception exception) =>
+        MessageBox.Show(this, $"Could not {action}.\n\n{exception.Message}",
+            "MediaDownloader", MessageBoxButton.OK, MessageBoxImage.Warning);
 }
