@@ -32,19 +32,43 @@ public sealed class DownloadHistoryService
         await _gate.WaitAsync();
         try
         {
-            var directory = Path.GetDirectoryName(_historyPath)!;
-            Directory.CreateDirectory(directory);
             var entries = Load().ToList();
             entries.Insert(0, entry);
             if (entries.Count > 500)
                 entries.RemoveRange(500, entries.Count - 500);
 
-            var json = JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true });
-            await File.WriteAllTextAsync(_historyPath, json);
+            await SaveAsync(entries);
         }
         finally
         {
             _gate.Release();
         }
+    }
+
+    public async Task RemoveAsync(DownloadHistoryEntry entry)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            var entries = Load().ToList();
+            var index = entries.FindIndex(candidate => candidate == entry);
+            if (index >= 0)
+            {
+                entries.RemoveAt(index);
+                await SaveAsync(entries);
+            }
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private async Task SaveAsync(IReadOnlyList<DownloadHistoryEntry> entries)
+    {
+        var directory = Path.GetDirectoryName(_historyPath)!;
+        Directory.CreateDirectory(directory);
+        var json = JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true });
+        await File.WriteAllTextAsync(_historyPath, json);
     }
 }
