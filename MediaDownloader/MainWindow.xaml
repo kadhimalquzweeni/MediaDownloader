@@ -4,7 +4,7 @@
         xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="{Binding WindowTitle}"
-        Icon="/Assets/Icons/mediainstaller.ico"
+        Icon="/Assets/Icons/MediaDownloader.ico"
         Width="1360"
         Height="860"
         MinWidth="1080"
