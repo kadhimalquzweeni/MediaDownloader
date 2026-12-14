@@ -77,7 +77,7 @@ try {{
 }} finally {{
     if (Test-Path $temp) {{ Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue }}
 }}
-"";
+";
         RunPowerShell(script);
     }
 
