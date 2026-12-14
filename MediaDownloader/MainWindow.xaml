@@ -240,7 +240,7 @@
                                 <StackPanel>
                                     <TextBlock Text="Media URL" Style="{StaticResource FieldLabel}"/>
                                     <DockPanel LastChildFill="True">
-                                        <Button Command="{Binding InspectMediaCommand}" Style="{StaticResource PrimaryButton}" DockPanel.Dock="Right" Margin="12,0,0,0" MinWidth="112"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/search.svg, AppName=MediaDownloader}"/><TextBlock Text="Inspect link" Margin="8,0,0,0"/></StackPanel></Button>
+                                        <Button Command="{Binding InspectMediaCommand}" Style="{StaticResource PrimaryButton}" DockPanel.Dock="Right" Margin="12,0,0,0" MinWidth="112"><Grid VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="24"/></Grid.ColumnDefinitions><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/search.svg, AppName=MediaDownloader}" Grid.Column="0" HorizontalAlignment="Left"/><TextBlock Text="Inspect link" Grid.Column="1" HorizontalAlignment="Center"/></Grid></Button>
                                         <TextBox Text="{Binding MediaUrl, UpdateSourceTrigger=PropertyChanged}"
                                                  VerticalContentAlignment="Center"/>
                                     </DockPanel>
@@ -293,7 +293,7 @@
                                         <TextBlock Text="Save location" FontSize="12" FontWeight="SemiBold"
                                                    Margin="0,16,0,7"/>
                                         <DockPanel LastChildFill="True">
-                                            <Button Command="{Binding BrowseOutputDirectoryCommand}" Style="{StaticResource QuietButton}" DockPanel.Dock="Right" Margin="8,0,0,0"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/folder-open.svg, AppName=MediaDownloader}"/><TextBlock Text="Browse" Margin="7,0,0,0"/></StackPanel></Button>
+                                            <Button Command="{Binding BrowseOutputDirectoryCommand}" Style="{StaticResource QuietButton}" DockPanel.Dock="Right" Margin="8,0,0,0"><Grid VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="23"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="23"/></Grid.ColumnDefinitions><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/folder-open.svg, AppName=MediaDownloader}" Grid.Column="0" HorizontalAlignment="Left"/><TextBlock Text="Browse" Grid.Column="1" HorizontalAlignment="Center"/></Grid></Button>
                                             <TextBox Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}"/>
                                         </DockPanel>
                                         <Border Background="#242831" CornerRadius="6" Padding="12"
@@ -305,7 +305,7 @@
                                                            TextWrapping="Wrap" Margin="0,5,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Button Command="{Binding EnqueueDownloadCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Stretch" Margin="0,16,0,0" MinHeight="40"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Image Width="18" Height="18" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/download.svg, AppName=MediaDownloader}"/><TextBlock Text="Add to download queue" Margin="9,0,0,0"/></StackPanel></Button>
+                                        <Button Command="{Binding EnqueueDownloadCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Stretch" Margin="0,16,0,0" MinHeight="40"><Grid VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="27"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="27"/></Grid.ColumnDefinitions><Image Width="18" Height="18" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/download.svg, AppName=MediaDownloader}" Grid.Column="0" HorizontalAlignment="Left"/><TextBlock Text="Add to download queue" Grid.Column="1" HorizontalAlignment="Center"/></Grid></Button>
                                     </StackPanel>
                                 </Border>
                             </Grid>
@@ -317,7 +317,7 @@
                                         <TextBlock Text="{Binding DownloadQueue.Count, StringFormat={}{0} items in your queue}"
                                                    FontSize="13" Foreground="#D4D6DE"/>
                                     </StackPanel>
-                                    <Button Style="{StaticResource QuietButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="ShowDownloads_Click"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/external-link.svg, AppName=MediaDownloader}"/><TextBlock Text="View downloads" Margin="8,0,0,0"/></StackPanel></Button>
+                                    <Button Style="{StaticResource QuietButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="ShowDownloads_Click"><Grid VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="24"/></Grid.ColumnDefinitions><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/external-link.svg, AppName=MediaDownloader}" Grid.Column="0" HorizontalAlignment="Left"/><TextBlock Text="View downloads" Grid.Column="1" HorizontalAlignment="Center"/></Grid></Button>
                                 </DockPanel>
                             </Border>
                         </StackPanel>
@@ -470,28 +470,19 @@
                                     <Button Command="{Binding CancelSelectedDownloadCommand}"
                                             Style="{StaticResource QuietButton}" HorizontalAlignment="Stretch"
                                             Margin="0,0,0,8">
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                            <Image Width="14" Height="14" Stretch="Uniform"
-                                                   Source="{svgc:SvgImage Source=/Assets/Icons/x.svg, AppName=MediaDownloader}"/>
-                                            <TextBlock Text="Cancel download" Margin="8,0,0,0"/>
-                                        </StackPanel>
+                                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions><Image Width="14" Height="14" Stretch="Uniform"
+                                                   Source="{svgc:SvgImage Source=/Assets/Icons/x.svg, AppName=MediaDownloader}" Grid.Column="0" HorizontalAlignment="Left"/><TextBlock Text="Cancel download" Grid.Column="1" HorizontalAlignment="Center"/></Grid>
                                     </Button>
                                     <Button Command="{Binding RetrySelectedDownloadCommand}"
                                             Style="{StaticResource QuietButton}" HorizontalAlignment="Stretch"
                                             Margin="0,0,0,8">
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                            <Image Width="14" Height="14" Stretch="Uniform"
-                                                   Source="{svgc:SvgImage Source=/Assets/Icons/refresh-cw.svg, AppName=MediaDownloader}"/>
-                                            <TextBlock Text="Retry download" Margin="8,0,0,0"/>
-                                        </StackPanel>
+                                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions><Image Width="14" Height="14" Stretch="Uniform"
+                                                   Source="{svgc:SvgImage Source=/Assets/Icons/refresh-cw.svg, AppName=MediaDownloader}" Grid.Column="0" HorizontalAlignment="Left"/><TextBlock Text="Retry download" Grid.Column="1" HorizontalAlignment="Center"/></Grid>
                                     </Button>
                                     <Button Command="{Binding RemoveSelectedDownloadCommand}"
                                             Style="{StaticResource QuietButton}" HorizontalAlignment="Stretch">
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                            <Image Width="14" Height="14" Stretch="Uniform"
-                                                   Source="{svgc:SvgImage Source=/Assets/Icons/trash.svg, AppName=MediaDownloader}"/>
-                                            <TextBlock Text="Remove from queue" Margin="8,0,0,0"/>
-                                        </StackPanel>
+                                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions><Image Width="14" Height="14" Stretch="Uniform"
+                                                   Source="{svgc:SvgImage Source=/Assets/Icons/trash.svg, AppName=MediaDownloader}" Grid.Column="0" HorizontalAlignment="Left"/><TextBlock Text="Remove from queue" Grid.Column="1" HorizontalAlignment="Center"/></Grid>
                                     </Button>
                                 </StackPanel>
                             </Border>
@@ -618,7 +609,7 @@
                                     <TextBlock Text="Default save folder" FontSize="13"
                                                FontWeight="SemiBold" Margin="0,0,0,8"/>
                                     <DockPanel LastChildFill="True">
-                                        <Button Command="{Binding BrowseOutputDirectoryCommand}" Style="{StaticResource QuietButton}" DockPanel.Dock="Right" Margin="8,0,0,0"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/folder-open.svg, AppName=MediaDownloader}"/><TextBlock Text="Browse" Margin="7,0,0,0"/></StackPanel></Button>
+                                        <Button Command="{Binding BrowseOutputDirectoryCommand}" Style="{StaticResource QuietButton}" DockPanel.Dock="Right" Margin="8,0,0,0"><Grid VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="23"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="23"/></Grid.ColumnDefinitions><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/folder-open.svg, AppName=MediaDownloader}" Grid.Column="0" HorizontalAlignment="Left"/><TextBlock Text="Browse" Grid.Column="1" HorizontalAlignment="Center"/></Grid></Button>
                                         <TextBox Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}"/>
                                     </DockPanel>
                                     <TextBlock Text="New downloads will be saved to this folder."
@@ -629,22 +620,16 @@
                                 <StackPanel>
                                     <TextBlock Text="Downloader engine" Style="{StaticResource FieldLabel}"/>
                                     <DockPanel LastChildFill="True">
-                                        <Button Command="{Binding CheckYtDlpVersionCommand}" Style="{StaticResource QuietButton}" DockPanel.Dock="Right"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/refresh-cw.svg, AppName=MediaDownloader}"/><TextBlock Text="Check version" Margin="7,0,0,0"/></StackPanel></Button>
+                                        <Button Command="{Binding CheckYtDlpVersionCommand}" Style="{StaticResource QuietButton}" DockPanel.Dock="Right"><Grid VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="23"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="23"/></Grid.ColumnDefinitions><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/refresh-cw.svg, AppName=MediaDownloader}" Grid.Column="0" HorizontalAlignment="Left"/><TextBlock Text="Check version" Grid.Column="1" HorizontalAlignment="Center"/></Grid></Button>
                                         <TextBlock Text="{Binding YtDlpVersionMessage}"
                                                    VerticalAlignment="Center" Foreground="#D4D6DE"/>
                                     </DockPanel>
                                     <WrapPanel Margin="0,14,0,0">
                                         <Button Click="DownloadYtDlp_Click" Style="{StaticResource QuietButton}" Margin="0,0,10,0">
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/download.svg, AppName=MediaDownloader}"/>
-                                                <TextBlock Text="Download yt-dlp" Margin="8,0,0,0"/>
-                                            </StackPanel>
+                                            <Grid VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="24"/></Grid.ColumnDefinitions><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/download.svg, AppName=MediaDownloader}" Grid.Column="0" HorizontalAlignment="Left"/><TextBlock Text="Download yt-dlp" Grid.Column="1" HorizontalAlignment="Center"/></Grid>
                                         </Button>
                                         <Button Click="DownloadFfmpeg_Click" Style="{StaticResource QuietButton}">
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/download.svg, AppName=MediaDownloader}"/>
-                                                <TextBlock Text="Download FFmpeg" Margin="8,0,0,0"/>
-                                            </StackPanel>
+                                            <Grid VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="24"/></Grid.ColumnDefinitions><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/download.svg, AppName=MediaDownloader}" Grid.Column="0" HorizontalAlignment="Left"/><TextBlock Text="Download FFmpeg" Grid.Column="1" HorizontalAlignment="Center"/></Grid>
                                         </Button>
                                     </WrapPanel>
                                     <TextBlock Text="Downloads run in PowerShell and save yt-dlp.exe or ffmpeg.exe to the application's tools folder. Keep the PowerShell window open until the download finishes."
