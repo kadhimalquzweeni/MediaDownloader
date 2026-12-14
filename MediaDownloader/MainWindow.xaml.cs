@@ -51,25 +51,33 @@ $tools = '{EscapePowerShellLiteral(toolsDirectory)}'
 $temp = Join-Path $env:TEMP ('Media-Downloader-FFmpeg-' + [guid]::NewGuid().ToString('N'))
 try {{
     New-Item -ItemType Directory -Force -Path $tools, $temp | Out-Null
-    Write-Host 'Finding the latest FFmpeg Windows build...' -ForegroundColor Cyan
+    Write-Host 'Finding the latest static FFmpeg Windows build...' -ForegroundColor Cyan
     $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest' -Headers @{{ 'User-Agent' = 'Media Downloader' }}
-    $asset = $release.assets | Where-Object {{ $_.name -match 'win64-gpl.*\.zip$' }} | Select-Object -First 1
-    if (-not $asset) {{ throw 'Could not find a win64 GPL FFmpeg ZIP in the latest release.' }}
+    # Static GPL builds do not include the -shared suffix and do not need av* DLLs.
+    $asset = $release.assets | Where-Object {{ $_.name -match '^ffmpeg-.*-win64-gpl\.zip$' -and $_.name -notmatch '-shared' }} | Select-Object -First 1
+    if (-not $asset) {{ throw 'Could not find a static win64 GPL FFmpeg ZIP in the latest release.' }}
     $archive = Join-Path $temp 'ffmpeg.zip'
-    Write-Host ""Downloading $($asset.name)..."" -ForegroundColor Cyan
+    Write-Host ""Downloading static build: $($asset.name)..."" -ForegroundColor Cyan
     Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $archive
     Write-Host 'Extracting FFmpeg...' -ForegroundColor Cyan
     Expand-Archive -LiteralPath $archive -DestinationPath $temp -Force
     $ffmpeg = Get-ChildItem -Path $temp -Filter 'ffmpeg.exe' -File -Recurse | Select-Object -First 1
     if (-not $ffmpeg) {{ throw 'The downloaded archive did not contain ffmpeg.exe.' }}
-    Copy-Item -LiteralPath $ffmpeg.FullName -Destination (Join-Path $tools 'ffmpeg.exe') -Force
-    Write-Host ""FFmpeg downloaded successfully: $(Join-Path $tools 'ffmpeg.exe')"" -ForegroundColor Green
+
+    Write-Host 'Checking that FFmpeg runs before installing it...' -ForegroundColor Cyan
+    $versionOutput = & $ffmpeg.FullName -version 2>&1
+    if ($LASTEXITCODE -ne 0) {{ throw 'The downloaded FFmpeg executable failed its version check.' }}
+
+    $destination = Join-Path $tools 'ffmpeg.exe'
+    Copy-Item -LiteralPath $ffmpeg.FullName -Destination $destination -Force
+    Write-Host ""FFmpeg static build installed and verified: $destination"" -ForegroundColor Green
+    Write-Host ($versionOutput | Select-Object -First 1) -ForegroundColor DarkGray
 }} catch {{
     Write-Host ""Download failed: $($_.Exception.Message)"" -ForegroundColor Red
 }} finally {{
     if (Test-Path $temp) {{ Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue }}
 }}
-";
+"";
         RunPowerShell(script);
     }
 
