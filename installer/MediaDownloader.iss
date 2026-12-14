@@ -18,7 +18,6 @@ ArchitecturesInstallIn64BitMode=x64
 PrivilegesRequired=admin
 OutputDir=..\artifacts
 OutputBaseFilename=Media Downloader Setup
-SetupIconFile=..\MediaDownloader\Assets\Icons\MediaDownloader.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2
 SolidCompression=yes
