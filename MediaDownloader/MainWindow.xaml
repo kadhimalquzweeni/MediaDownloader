@@ -189,34 +189,63 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
-                    <Border Width="3" Height="16" Background="#079BD8" CornerRadius="1" Margin="0,0,10,0"/>
-                    <TextBlock Text="MEDIA DOWNLOADER" FontSize="11" FontWeight="Bold"
-                               Foreground="#DDE0E8" VerticalAlignment="Center"
-                               />
-                </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Button shell:WindowChrome.IsHitTestVisibleInChrome="True" Width="46" Height="35" Content="—" Click="MinimizeWindow_Click"
-                            Background="Transparent" BorderThickness="0" Foreground="#B8BBC5"
-                            FontSize="15" Cursor="Hand" ToolTip="Minimise"/>
-                    <Button shell:WindowChrome.IsHitTestVisibleInChrome="True" Width="46" Height="35" Content="□" Click="ToggleMaximizeWindow_Click"
-                            Background="Transparent" BorderThickness="0" Foreground="#B8BBC5"
-                            FontSize="14" Cursor="Hand" ToolTip="Maximise or restore"/>
-                    <Button shell:WindowChrome.IsHitTestVisibleInChrome="True" Width="48" Height="35" Content="×" Click="CloseWindow_Click"
-                            FontSize="19" Cursor="Hand" ToolTip="Close">
-                        <Button.Style>
-                            <Style TargetType="{x:Type Button}">
-                                <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="BorderThickness" Value="0"/>
-                                <Setter Property="Foreground" Value="#B8BBC5"/>
-                                <Style.Triggers>
+                    <Button shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                            Width="40" Height="36" Click="MinimizeWindow_Click"
+                            Background="Transparent" BorderThickness="0"
+                            Cursor="Hand" ToolTip="Minimise">
+                        <Button.Template>
+                            <ControlTemplate TargetType="{x:Type Button}">
+                                <Border x:Name="Chrome" Background="{TemplateBinding Background}">
+                                    <Rectangle Width="10" Height="1" Fill="#B8BBC5"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="#C42B2B"/>
-                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter TargetName="Chrome" Property="Background" Value="#30343C"/>
                                     </Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    <Button shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                            Width="40" Height="36" Click="ToggleMaximizeWindow_Click"
+                            Background="Transparent" BorderThickness="0"
+                            Cursor="Hand" ToolTip="Maximise or restore">
+                        <Button.Template>
+                            <ControlTemplate TargetType="{x:Type Button}">
+                                <Border x:Name="Chrome" Background="{TemplateBinding Background}">
+                                    <Rectangle Width="9" Height="9" Stroke="#B8BBC5"
+                                               StrokeThickness="1" Fill="Transparent"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Chrome" Property="Background" Value="#30343C"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    <Button shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                            Width="46" Height="36" Click="CloseWindow_Click"
+                            Background="Transparent" BorderThickness="0"
+                            Cursor="Hand" ToolTip="Close">
+                        <Button.Template>
+                            <ControlTemplate TargetType="{x:Type Button}">
+                                <Border x:Name="Chrome" Background="{TemplateBinding Background}">
+                                    <Path Data="M 0,0 L 8,8 M 8,0 L 0,8"
+                                          Stroke="#B8BBC5" StrokeThickness="1.2"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Width="8" Height="8" Stretch="Fill"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Chrome" Property="Background" Value="#C42B2B"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
                     </Button>
                 </StackPanel>
             </Grid>
