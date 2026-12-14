@@ -563,16 +563,16 @@
                                     </Style>
                                 </DataGrid.Resources>
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="COMPLETED"
+                                    <DataGridTextColumn Header="Completed"
                                         Binding="{Binding CompletedAt, StringFormat={}{0:dd MMM yyyy HH:mm}}"
                                         Width="180"/>
-                                    <DataGridTextColumn Header="TITLE"
+                                    <DataGridTextColumn Header="Title"
                                         Binding="{Binding Title}"
                                         Width="2*"/>
-                                    <DataGridTextColumn Header="FORMAT"
+                                    <DataGridTextColumn Header="Format"
                                         Binding="{Binding FormatId}"
                                         Width="100"/>
-                                    <DataGridTemplateColumn Header="SAVED FILE" Width="3*">
+                                    <DataGridTemplateColumn Header="Saved file" Width="3*">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Button Click="OpenSavedFileLocation_Click"
