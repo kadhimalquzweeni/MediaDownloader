@@ -2,6 +2,10 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <AssemblyName>Media Downloader</AssemblyName>
+    <AssemblyTitle>Media Downloader</AssemblyTitle>
+    <Product>Media Downloader</Product>
+    <Description>Media Downloader for Windows</Description>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
