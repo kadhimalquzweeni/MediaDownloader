@@ -27,6 +27,10 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Generate multi-resolution application icon
+        shell: pwsh
+        run: .github/scripts/Build-MultiResolutionIcon.ps1
+
       - name: Restore
         run: dotnet restore MediaDownloader.slnx
 
