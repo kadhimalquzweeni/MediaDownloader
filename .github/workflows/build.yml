@@ -85,7 +85,8 @@ jobs:
         if: github.event_name != 'pull_request'
         shell: pwsh
         run: |
-          $compiler = Join-Path \${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          $programFilesX86 = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFilesX86)
+          $compiler = Join-Path $programFilesX86 "Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $compiler)) {
             throw "Inno Setup compiler was not found at $compiler"
           }
@@ -119,7 +120,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: Media Downloader \${{ github.ref_name }}
+          name: Media Downloader ${{ github.ref_name }}
           generate_release_notes: true
           files: |
             artifacts/Media Downloader Setup.exe
