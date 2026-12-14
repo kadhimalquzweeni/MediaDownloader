@@ -55,7 +55,6 @@ public sealed class YtDlpDownloadService
             "--no-warnings",
             "--no-playlist",
             "--progress",
-            // Let yt-dlp retry temporary network, extractor and fragment failures.
             "--retries", "3",
             "--fragment-retries", "3",
             "--extractor-retries", "2",
@@ -179,15 +178,22 @@ public sealed class YtDlpDownloadService
     private static string? FindFfmpegPath()
     {
         var executableName = OperatingSystem.IsWindows() ? "ffmpeg.exe" : "ffmpeg";
-        var localCandidates = OperatingSystem.IsWindows()
-            ? new[] { "tools/ffmpeg.exe", "ffmpeg.exe" }
-            : new[] { "tools/ffmpeg", "ffmpeg" };
+        var userToolsDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "MediaDownloader",
+            "tools");
+        var applicationToolsDirectory = Path.Combine(AppContext.BaseDirectory, "tools");
+        var localCandidates = new[]
+        {
+            Path.Combine(userToolsDirectory, executableName),
+            Path.Combine(applicationToolsDirectory, executableName),
+            Path.Combine(AppContext.BaseDirectory, executableName)
+        };
 
         foreach (var candidate in localCandidates)
         {
-            var fullPath = Path.Combine(AppContext.BaseDirectory, candidate);
-            if (File.Exists(fullPath))
-                return fullPath;
+            if (File.Exists(candidate))
+                return candidate;
         }
 
         var pathValue = Environment.GetEnvironmentVariable("PATH");
