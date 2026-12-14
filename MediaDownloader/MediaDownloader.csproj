@@ -10,6 +10,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\Icons\mediainstaller.ico</ApplicationIcon>
     <EnableDefaultPageItems>false</EnableDefaultPageItems>
   </PropertyGroup>
 
@@ -25,6 +26,8 @@
   <ItemGroup>
     <None Remove="Assets\Icons\*.svg" />
     <Resource Include="Assets\Icons\*.svg" />
+    <None Remove="Assets\Icons\mediainstaller.ico" />
+    <Resource Include="Assets\Icons\mediainstaller.ico" />
   </ItemGroup>
 
   <ItemGroup>
