@@ -19,6 +19,16 @@
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="Padding" Value="20"/>
         </Style>
+        <Style x:Key="PageTitle" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="25"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#F0F1F4"/>
+        </Style>
+        <Style x:Key="PageDescription" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#9298A5"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+        </Style>
         <Style x:Key="SectionTitle" TargetType="{x:Type TextBlock}">
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -220,15 +230,14 @@
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="26">
                             <StackPanel Margin="0,0,0,20">
-                                <TextBlock Text="Download media" FontSize="25"
-                                           FontWeight="Bold" Foreground="White"/>
+                                <TextBlock Text="Download media" Style="{StaticResource PageTitle}"/>
                                 <TextBlock Text="Paste a link, inspect the available formats and add it to your queue."
-                                           FontSize="12" Foreground="#9298A5" Margin="0,6,0,0"/>
+                                           Style="{StaticResource PageDescription}"/>
                             </StackPanel>
 
                             <Border Style="{StaticResource PanelCard}" Margin="0,0,0,16">
                                 <StackPanel>
-                                    <TextBlock Text="MEDIA URL" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="Media URL" Style="{StaticResource FieldLabel}"/>
                                     <DockPanel LastChildFill="True">
                                         <Button Command="{Binding InspectMediaCommand}" Style="{StaticResource PrimaryButton}" DockPanel.Dock="Right" Margin="12,0,0,0" MinWidth="112"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/search.svg, AppName=MediaDownloader}"/><TextBlock Text="Inspect link" Margin="8,0,0,0"/></StackPanel></Button>
                                         <TextBox Text="{Binding MediaUrl, UpdateSourceTrigger=PropertyChanged}"
@@ -248,7 +257,7 @@
 
                                 <Border Grid.Column="0" Style="{StaticResource PanelCard}">
                                     <StackPanel>
-                                        <TextBlock Text="MEDIA INFORMATION" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="Media information" Style="{StaticResource FieldLabel}"/>
                                         <TextBlock Text="{Binding Media.Title}" FontSize="18"
                                                    FontWeight="SemiBold" Foreground="White"
                                                    TextWrapping="Wrap" MaxHeight="52"/>
@@ -262,7 +271,7 @@
                                                        Foreground="#9298A5"/>
                                         </WrapPanel>
                                         <Border Height="1" Background="#30323A" Margin="0,14,0,12"/>
-                                        <TextBlock Text="DESCRIPTION" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="Description" Style="{StaticResource FieldLabel}"/>
                                         <TextBlock Text="{Binding Media.Description}" Foreground="#B8BBC5"
                                                    TextWrapping="Wrap" MaxHeight="110"/>
                                         <TextBlock Text="Paste a URL and select Inspect link to view its available formats."
@@ -273,7 +282,7 @@
 
                                 <Border Grid.Column="2" Style="{StaticResource PanelCard}">
                                     <StackPanel>
-                                        <TextBlock Text="DOWNLOAD OPTIONS" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="Download options" Style="{StaticResource FieldLabel}"/>
                                         <TextBlock Text="Format" FontSize="12" FontWeight="SemiBold"
                                                    Margin="0,2,0,7"/>
                                         <ComboBox ItemsSource="{Binding Media.Formats}"
@@ -289,8 +298,7 @@
                                         <Border Background="#242831" CornerRadius="6" Padding="12"
                                                 Margin="0,16,0,0">
                                             <StackPanel>
-                                                <TextBlock Text="SUPPORTED DOWNLOADS" FontSize="10"
-                                                           FontWeight="Bold" Foreground="#9298A5"/>
+                                                <TextBlock Text="Supported downloads" Style="{StaticResource FieldLabel}" Margin="0"/>
                                                 <TextBlock Text="Video-only streams are combined with the best available audio and saved as MP4. Audio-only formats are downloaded directly in their original format."
                                                            FontSize="11" Foreground="#C9CDD6"
                                                            TextWrapping="Wrap" Margin="0,5,0,0"/>
@@ -304,7 +312,7 @@
                             <Border Style="{StaticResource PanelCard}" Margin="0,16,0,0">
                                 <DockPanel>
                                     <StackPanel>
-                                        <TextBlock Text="QUEUE OVERVIEW" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="Queue overview" Style="{StaticResource FieldLabel}"/>
                                         <TextBlock Text="{Binding DownloadQueue.Count, StringFormat={}{0} items in your queue}"
                                                    FontSize="13" Foreground="#D4D6DE"/>
                                     </StackPanel>
@@ -328,10 +336,9 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="Downloads" FontSize="25" FontWeight="Bold"
-                                           Foreground="White"/>
+                                <TextBlock Text="Downloads" Style="{StaticResource PageTitle}"/>
                                 <TextBlock Text="Your queue, progress and download controls."
-                                           Foreground="#9298A5" FontSize="12" Margin="0,6,0,0"/>
+                                           Style="{StaticResource PageDescription}"/>
                             </StackPanel>
                             <Border Grid.Column="1" Background="#242831" BorderBrush="#343A45"
                                     BorderThickness="1" CornerRadius="7" Padding="13,8"
@@ -353,7 +360,7 @@
                                 <ColumnDefinition Width="1*"/>
                             </Grid.ColumnDefinitions>
 
-                            <Border Grid.Column="0" Style="{StaticResource PanelCard}" Padding="8">
+                            <Border Grid.Column="0" Style="{StaticResource PanelCard}" Padding="20">
                                 <ListBox ItemsSource="{Binding DownloadQueue}"
                                          SelectedItem="{Binding SelectedDownload, Mode=TwoWay}"
                                          Background="Transparent" BorderThickness="0"
@@ -423,17 +430,17 @@
                                 </ListBox>
                             </Border>
 
-                            <Border Grid.Column="2" Style="{StaticResource PanelCard}" Padding="18">
+                            <Border Grid.Column="2" Style="{StaticResource PanelCard}" Padding="20">
                                 <StackPanel>
-                                    <TextBlock Text="SELECTED DOWNLOAD" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="Selected download" Style="{StaticResource FieldLabel}"/>
                                     <TextBlock Text="{Binding SelectedDownload.Title, TargetNullValue=Select a download}"
                                                Foreground="#F0F1F4" FontSize="16" FontWeight="SemiBold"
                                                TextWrapping="Wrap" MaxHeight="76"/>
                                     <Border Height="1" Background="#30323A" Margin="0,16,0,14"/>
-                                    <TextBlock Text="STATUS" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="Status" Style="{StaticResource FieldLabel}"/>
                                     <TextBlock Text="{Binding SelectedDownload.Status, TargetNullValue=No download selected}"
                                                Foreground="#D4D6DE" FontSize="12" Margin="0,0,0,14"/>
-                                    <TextBlock Text="PROGRESS" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="Progress" Style="{StaticResource FieldLabel}"/>
                                     <ProgressBar Value="{Binding SelectedDownload.Progress}" Minimum="0"
                                                  Maximum="100" Height="8"/>
                                     <TextBlock Text="{Binding SelectedDownload.ProgressDisplay, TargetNullValue=—}"
@@ -444,12 +451,12 @@
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel>
-                                            <TextBlock Text="SPEED" Style="{StaticResource FieldLabel}"/>
+                                            <TextBlock Text="Speed" Style="{StaticResource FieldLabel}"/>
                                             <TextBlock Text="{Binding SelectedDownload.Speed, TargetNullValue=—}"
                                                        Foreground="#D4D6DE" FontSize="12"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="1">
-                                            <TextBlock Text="TIME LEFT" Style="{StaticResource FieldLabel}"/>
+                                            <TextBlock Text="Time left" Style="{StaticResource FieldLabel}"/>
                                             <TextBlock Text="{Binding SelectedDownload.Eta, TargetNullValue=—}"
                                                        Foreground="#D4D6DE" FontSize="12"/>
                                         </StackPanel>
@@ -458,7 +465,7 @@
                                                Foreground="#F07878" FontSize="11" TextWrapping="Wrap"
                                                Margin="0,14,0,0"/>
                                     <Border Height="1" Background="#30323A" Margin="0,16,0,14"/>
-                                    <TextBlock Text="ACTIONS" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="Actions" Style="{StaticResource FieldLabel}"/>
                                     <Button Command="{Binding CancelSelectedDownloadCommand}"
                                             Style="{StaticResource QuietButton}" HorizontalAlignment="Stretch"
                                             Margin="0,0,0,8">
@@ -492,18 +499,17 @@
                 </TabItem>
 
                 <TabItem Header="History">
-                    <Grid Margin="28">
+                    <Grid Margin="26">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         <StackPanel Margin="0,0,0,20">
-                            <TextBlock Text="Download history" FontSize="25"
-                                       FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="Download history" Style="{StaticResource PageTitle}"/>
                             <TextBlock Text="Previously completed downloads are kept here."
-                                       Foreground="#9298A5" FontSize="12" Margin="0,6,0,0"/>
+                                       Style="{StaticResource PageDescription}"/>
                         </StackPanel>
-                        <Border Grid.Row="1" Style="{StaticResource PanelCard}" Padding="12">
+                        <Border Grid.Row="1" Style="{StaticResource PanelCard}" Padding="20">
                             <DataGrid ItemsSource="{Binding DownloadHistory}"
                                       AlternationCount="2"
                                       IsReadOnly="True"
@@ -601,14 +607,13 @@
 
                 <TabItem Header="Settings">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="26" MaxWidth="760" HorizontalAlignment="Left">
-                            <TextBlock Text="Settings" FontSize="25" FontWeight="Bold"
-                                       Foreground="White"/>
+                        <StackPanel Margin="26" MaxWidth="900" HorizontalAlignment="Left">
+                            <TextBlock Text="Settings" Style="{StaticResource PageTitle}"/>
                             <TextBlock Text="Configure where downloads are saved and check the downloader engine."
-                                       Foreground="#9298A5" FontSize="12" Margin="0,6,0,20"/>
+                                       Style="{StaticResource PageDescription}" Margin="0,6,0,20"/>
                             <Border Style="{StaticResource PanelCard}" Margin="0,0,0,14">
                                 <StackPanel>
-                                    <TextBlock Text="DOWNLOAD LOCATION" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="Download location" Style="{StaticResource FieldLabel}"/>
                                     <TextBlock Text="Default save folder" FontSize="13"
                                                FontWeight="SemiBold" Margin="0,0,0,8"/>
                                     <DockPanel LastChildFill="True">
@@ -621,7 +626,7 @@
                             </Border>
                             <Border Style="{StaticResource PanelCard}">
                                 <StackPanel>
-                                    <TextBlock Text="DOWNLOADER ENGINE" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="Downloader engine" Style="{StaticResource FieldLabel}"/>
                                     <DockPanel LastChildFill="True">
                                         <Button Command="{Binding CheckYtDlpVersionCommand}" Style="{StaticResource QuietButton}" DockPanel.Dock="Right"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Width="16" Height="16" Stretch="Uniform" Source="{svgc:SvgImage Source=/Assets/Icons/refresh-cw.svg, AppName=MediaDownloader}"/><TextBlock Text="Check version" Margin="7,0,0,0"/></StackPanel></Button>
                                         <TextBlock Text="{Binding YtDlpVersionMessage}"
