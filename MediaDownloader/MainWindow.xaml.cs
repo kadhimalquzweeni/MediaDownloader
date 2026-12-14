@@ -48,11 +48,11 @@ try {{
         var script = $@"
 $ErrorActionPreference = 'Stop'
 $tools = '{EscapePowerShellLiteral(toolsDirectory)}'
-$temp = Join-Path $env:TEMP ('MediaDownloader-FFmpeg-' + [guid]::NewGuid().ToString('N'))
+$temp = Join-Path $env:TEMP ('Media-Downloader-FFmpeg-' + [guid]::NewGuid().ToString('N'))
 try {{
     New-Item -ItemType Directory -Force -Path $tools, $temp | Out-Null
     Write-Host 'Finding the latest FFmpeg Windows build...' -ForegroundColor Cyan
-    $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest' -Headers @{{ 'User-Agent' = 'MediaDownloader' }}
+    $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest' -Headers @{{ 'User-Agent' = 'Media Downloader' }}
     $asset = $release.assets | Where-Object {{ $_.name -match 'win64-gpl.*\.zip$' }} | Select-Object -First 1
     if (-not $asset) {{ throw 'Could not find a win64 GPL FFmpeg ZIP in the latest release.' }}
     $archive = Join-Path $temp 'ffmpeg.zip'
@@ -99,7 +99,7 @@ try {{
             MessageBox.Show(
                 this,
                 $"Could not start PowerShell.\n\n{exception.Message}",
-                "MediaDownloader",
+                "Media Downloader",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
@@ -131,7 +131,7 @@ try {{
         var entry = GetHistoryEntryFromContextMenu(sender) ?? GetSelectedHistoryEntry();
         if (entry is null || string.IsNullOrWhiteSpace(entry.FilePath) || !File.Exists(entry.FilePath))
         {
-            MessageBox.Show(this, "The downloaded file could not be found.", "MediaDownloader",
+            MessageBox.Show(this, "The downloaded file could not be found.", "Media Downloader",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -161,7 +161,7 @@ try {{
                     Process.Start(new ProcessStartInfo("explorer.exe", $"{(char)34}{folder}{(char)34}") { UseShellExecute = true });
             }
             else
-                MessageBox.Show(this, "The saved location could not be found.", "MediaDownloader",
+                MessageBox.Show(this, "The saved location could not be found.", "Media Downloader",
                     MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception exception) { ShowHistoryActionError("open the containing folder", exception); }
@@ -199,7 +199,7 @@ try {{
             File.Delete(entry.FilePath);
             (DataContext as MainViewModel)?.RefreshHistoryFileInformation();
             MessageBox.Show(this, "The downloaded file was deleted. Its history entry has been kept.",
-                "MediaDownloader", MessageBoxButton.OK, MessageBoxImage.Information);
+                "Media Downloader", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception exception) { ShowHistoryActionError("delete the downloaded file", exception); }
     }
@@ -232,7 +232,7 @@ try {{
                     UseShellExecute = true
                 });
             else
-                MessageBox.Show(this, "The saved file location could not be found.", "MediaDownloader",
+                MessageBox.Show(this, "The saved file location could not be found.", "Media Downloader",
                     MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception exception)
@@ -243,5 +243,5 @@ try {{
 
     private void ShowHistoryActionError(string action, Exception exception) =>
         MessageBox.Show(this, $"Could not {action}.\n\n{exception.Message}",
-            "MediaDownloader", MessageBoxButton.OK, MessageBoxImage.Warning);
+            "Media Downloader", MessageBoxButton.OK, MessageBoxImage.Warning);
 }
