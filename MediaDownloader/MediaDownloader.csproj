@@ -11,7 +11,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <EnableDefaultPageItems>false</EnableDefaultPageItems>
-    <ApplicationIcon>Assets\Icons\MediaDownloader.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
