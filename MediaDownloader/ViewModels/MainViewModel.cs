@@ -49,7 +49,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    private string windowTitle = "MediaDownloader";
+    private string windowTitle = "Media Downloader";
 
     [ObservableProperty]
     private string mediaUrl = string.Empty;
