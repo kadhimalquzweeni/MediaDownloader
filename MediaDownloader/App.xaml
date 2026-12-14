@@ -41,7 +41,7 @@
             <Setter Property="CaretBrush" Value="#F0F1F4"/>
             <Setter Property="SelectionBrush" Value="#3478D4"/>
             <Setter Property="Padding" Value="12,8"/>
-            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="MinHeight" Value="40"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="SnapsToDevicePixels" Value="True"/>
             <Setter Property="Template">
@@ -187,8 +187,8 @@
             <Setter Property="Background" Value="#2B3039"/>
             <Setter Property="BorderBrush" Value="#414956"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="16,9"/>
-            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="MinHeight" Value="38"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="SnapsToDevicePixels" Value="True"/>
             <Setter Property="Template">
