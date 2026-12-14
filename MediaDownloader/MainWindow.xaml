@@ -5,21 +5,14 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="{Binding WindowTitle}"
         Icon="pack://application:,,,/Media%20Downloader;component/Assets/Icons/MediaDownloader.ico"
-        WindowStyle="None"
-        ResizeMode="CanResize">
-    <shell:WindowChrome.WindowChrome>
-        <shell:WindowChrome CaptionHeight="36"
-                            ResizeBorderThickness="6"
-                            GlassFrameThickness="0"
-                            CornerRadius="0"
-                            UseAeroCaptionButtons="False"/>
-    </shell:WindowChrome.WindowChrome>
         Width="1360"
         Height="860"
         MinWidth="1080"
         MinHeight="700"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
+        WindowStyle="None"
+        ResizeMode="CanResize"
         Background="#17191E"
         Foreground="#D4D6DE">
     <Window.Resources>
@@ -169,6 +162,14 @@
             </Setter>
         </Style>
     </Window.Resources>
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="36"
+                            ResizeBorderThickness="6"
+                            GlassFrameThickness="0"
+                            CornerRadius="0"
+                            UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
 
     <Grid>
         <Grid.ColumnDefinitions>
