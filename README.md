@@ -1,4 +1,4 @@
-# MediaDownloader
+# Media Downloader
 
 A Windows desktop media downloader built with C# and WPF on .NET 10. The application uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) for media extraction and downloading, and FFmpeg when separate video and audio streams need to be combined.
 
@@ -21,7 +21,7 @@ Download the current Windows executable from the official [yt-dlp releases](http
 
 ## FFmpeg setup
 
-For video downloads requiring stream merging, place `ffmpeg.exe` in `MediaDownloader/tools/ffmpeg.exe`, beside the application executable, or add it to the system `PATH`. MediaDownloader passes its location to yt-dlp and requests an MP4 output container. FFmpeg is not needed for direct audio-only downloads or source formats that already contain both audio and video.
+For video downloads requiring stream merging, place `ffmpeg.exe` in `MediaDownloader/tools/ffmpeg.exe`, beside the application executable, or add it to the system `PATH`. Media Downloader passes its location to yt-dlp and requests an MP4 output container. FFmpeg is not needed for direct audio-only downloads or source formats that already contain both audio and video.
 
 Download FFmpeg from a trusted Windows build provider. The FFmpeg executable is intentionally not committed to this repository.
 
