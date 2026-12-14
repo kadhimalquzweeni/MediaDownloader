@@ -26,8 +26,6 @@
   <ItemGroup>
     <None Remove="Assets\Icons\*.svg" />
     <Resource Include="Assets\Icons\*.svg" />
-    <None Remove="Assets\Icons\mediainstaller.ico" />
-    <Resource Include="Assets\Icons\mediainstaller.ico" />
   </ItemGroup>
 
   <ItemGroup>
