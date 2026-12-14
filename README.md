@@ -1,37 +1,40 @@
 # Media Downloader
 
-A Windows desktop media downloader built with C# and WPF on .NET 10. The application uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) for media extraction and downloading, and FFmpeg when separate video and audio streams need to be combined.
+A Windows desktop media downloader built with C# and WPF on .NET 10. The Windows release installer bundles the self-contained application, yt-dlp and a static FFmpeg build, so users do not need to install those components separately.
 
 ## Requirements
 
-- Windows 10 or later
-- .NET 10 Desktop Runtime (for framework-dependent builds)
-- yt-dlp (required)
-- FFmpeg (required for video downloads that use separate video and audio streams)
+- Windows 10 or later (64-bit)
+- Internet connection for inspecting and downloading online media
 
-## yt-dlp setup
+The release installer includes the .NET runtime and both media tools. No separate .NET, yt-dlp or FFmpeg installation is required.
 
-The application looks for yt-dlp in this order:
+## Installing
 
-1. `tools/yt-dlp.exe` in the application's output directory.
-2. `yt-dlp.exe` beside the application executable.
-3. `yt-dlp.exe` on the system `PATH`.
+Download **Media Downloader Setup.exe** from the GitHub Releases page and run it. The installer lets you choose the installation directory, creates a Start Menu shortcut and offers an optional desktop shortcut.
 
-Download the current Windows executable from the official [yt-dlp releases](https://github.com/yt-dlp/yt-dlp/releases) and place it in `MediaDownloader/tools/yt-dlp.exe`. The executable is copied to build and publish output automatically and is intentionally not committed to this repository.
+The portable ZIP release is also available for users who do not want to run an installer. It includes the same application and bundled tools.
 
-## FFmpeg setup
+## Bundled tools and updates
 
-For video downloads requiring stream merging, place `ffmpeg.exe` in `MediaDownloader/tools/ffmpeg.exe`, beside the application executable, or add it to the system `PATH`. Media Downloader passes its location to yt-dlp and requests an MP4 output container. FFmpeg is not needed for direct audio-only downloads or source formats that already contain both audio and video.
+The release workflow downloads and verifies:
 
-Download FFmpeg from a trusted Windows build provider. The FFmpeg executable is intentionally not committed to this repository.
+- yt-dlp from the official [yt-dlp GitHub releases](https://github.com/yt-dlp/yt-dlp/releases).
+- FFmpeg from [BtbN FFmpeg Builds](https://github.com/BtbN/FFmpeg-Builds), using the static win64 GPL build rather than the shared build.
+
+Both executables are included in the application's \`tools\` folder. Third-party licence texts and notices are included alongside them.
+
+When users update either engine through Settings, the updated executable is stored in:
+
+\`%LOCALAPPDATA%\\MediaDownloader\\tools\`
+
+Per-user updates take precedence over the bundled versions. This keeps engine updates working even when Media Downloader is installed in the protected Program Files directory.
 
 ## Supported downloads
 
-- Video-only streams are combined with the best available audio stream and saved as MP4.
+- Video-only streams are combined with the best available audio and saved as MP4.
 - Combined audio/video formats can be downloaded directly; MP4 is requested for merged streams.
 - Audio-only formats are downloaded directly in the format supplied by the source, without audio conversion.
-
-If FFmpeg is missing when a selected format requires merging, the download fails with a clear setup message rather than silently producing a silent video.
 
 ## Features
 
@@ -50,10 +53,12 @@ If FFmpeg is missing when a selected format requires merging, the download fails
 - Persistent download history (last 500 completed downloads).
 - Local diagnostic logs and an in-app yt-dlp version check.
 - Structured error reporting and process-tree cancellation.
-- Windows GitHub Actions build workflow.
+- Windows GitHub Actions build, tool bundling and Inno Setup installer packaging.
 
 ## Development
 
-Open `MediaDownloader.slnx` in Visual Studio 2026 with the .NET 10 SDK installed. Build with **Ctrl+Shift+B** and run with **F5**.
+Open \`MediaDownloader.slnx\` in Visual Studio 2026 with the .NET 10 SDK installed. Build with **Ctrl+Shift+B** and run with **F5**.
 
-The default download directory is the current user's Videos folder under `MediaDownloader`. Settings and download history are stored in the user's local application data directory.
+To prepare the bundled tools for a local publish, run \`.github/scripts/Prepare-PackagedTools.ps1\` in PowerShell. Install Inno Setup 6 to compile \`installer/MediaDownloader.iss\`. The automated release workflow performs these steps for Windows x64.
+
+The default download directory is the current user's Videos folder under \`MediaDownloader\`. Settings and download history are stored in the user's local application data directory.
