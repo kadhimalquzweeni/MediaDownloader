@@ -7,9 +7,8 @@ using MediaDownloader.Models;
 namespace MediaDownloader.Services;
 
 /// <summary>
-/// Runs yt-dlp as an external process. The application does not bundle or download
-/// yt-dlp automatically; place yt-dlp.exe in the application's tools folder or add
-/// it to PATH.
+/// Runs yt-dlp as an external process. Packaged tools are used by default, while
+/// per-user updates take precedence so they remain writable under Program Files.
 /// </summary>
 public sealed class YtDlpService
 {
@@ -32,23 +31,29 @@ public sealed class YtDlpService
             return executablePath is not null;
         }
 
-        var localCandidates = OperatingSystem.IsWindows()
-            ? new[] { "tools/yt-dlp.exe", "yt-dlp.exe" }
-            : new[] { "tools/yt-dlp", "yt-dlp" };
+        var userToolsDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "MediaDownloader",
+            "tools");
+        var applicationToolsDirectory = Path.Combine(AppContext.BaseDirectory, "tools");
+        var executableName = OperatingSystem.IsWindows() ? "yt-dlp.exe" : "yt-dlp";
+        var localCandidates = new[]
+        {
+            Path.Combine(userToolsDirectory, executableName),
+            Path.Combine(applicationToolsDirectory, executableName),
+            Path.Combine(AppContext.BaseDirectory, executableName)
+        };
 
         foreach (var candidate in localCandidates)
         {
-            var fullPath = Path.Combine(AppContext.BaseDirectory, candidate);
-            if (File.Exists(fullPath))
+            if (File.Exists(candidate))
             {
-                executablePath = fullPath;
+                executablePath = candidate;
                 return true;
             }
         }
 
-        var executableName = OperatingSystem.IsWindows() ? "yt-dlp.exe" : "yt-dlp";
         var pathValue = Environment.GetEnvironmentVariable("PATH");
-
         if (!string.IsNullOrWhiteSpace(pathValue))
         {
             foreach (var directory in pathValue.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
@@ -220,8 +225,6 @@ public sealed class YtDlpService
             WebpageUrl = GetString(root, "webpage_url") ?? requestedUrl,
             DurationSeconds = GetDouble(root, "duration"),
             Formats = formats
-                // Include combined streams, video-only streams (merged with best audio
-                // during download), and direct audio-only streams.
                 .Where(format => format.HasVideo || format.IsAudioOnly)
                 .OrderByDescending(format => format.HasVideo)
                 .ThenByDescending(format => format.IsCombinedVideo)
