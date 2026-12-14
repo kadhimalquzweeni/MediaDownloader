@@ -31,9 +31,14 @@ public partial class MainWindow : Window
     private void ShowHistory_Click(object sender, RoutedEventArgs e) => MainContentTabs.SelectedIndex = 2;
     private void ShowSettings_Click(object sender, RoutedEventArgs e) => MainContentTabs.SelectedIndex = 3;
 
+    private static string GetUserToolsDirectory() => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "MediaDownloader",
+        "tools");
+
     private void DownloadYtDlp_Click(object sender, RoutedEventArgs e)
     {
-        var toolsDirectory = Path.Combine(AppContext.BaseDirectory, "tools");
+        var toolsDirectory = GetUserToolsDirectory();
         var destination = Path.Combine(toolsDirectory, "yt-dlp.exe");
         var script = $@"
 $ErrorActionPreference = 'Stop'
@@ -44,7 +49,9 @@ try {{
     New-Item -ItemType Directory -Force -Path $tools | Out-Null
     Write-Host 'Downloading the latest yt-dlp for Windows...' -ForegroundColor Cyan
     Invoke-WebRequest -Uri $url -OutFile $destination
-    Write-Host ""yt-dlp downloaded successfully: $destination"" -ForegroundColor Green
+    & $destination --version
+    if ($LASTEXITCODE -ne 0) {{ throw 'The downloaded yt-dlp executable failed its version check.' }}
+    Write-Host ""yt-dlp downloaded and verified: $destination"" -ForegroundColor Green
 }} catch {{
     Write-Host ""Download failed: $($_.Exception.Message)"" -ForegroundColor Red
 }}
@@ -54,7 +61,7 @@ try {{
 
     private void DownloadFfmpeg_Click(object sender, RoutedEventArgs e)
     {
-        var toolsDirectory = Path.Combine(AppContext.BaseDirectory, "tools");
+        var toolsDirectory = GetUserToolsDirectory();
         var script = $@"
 $ErrorActionPreference = 'Stop'
 $tools = '{EscapePowerShellLiteral(toolsDirectory)}'
