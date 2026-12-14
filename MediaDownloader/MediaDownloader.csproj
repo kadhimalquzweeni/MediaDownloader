@@ -25,15 +25,11 @@
 
   <ItemGroup>
     <None Remove="Assets\Icons\*.svg" />
-    <None Remove="Assets\Icons\MediaDownloader.ico" />
     <Resource Include="Assets\Icons\*.svg" />
-    <Resource Include="Assets\Icons\MediaDownloader.ico" />
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="tools\**\*"
-          CopyToOutputDirectory="PreserveNewest"
-          CopyToPublishDirectory="PreserveNewest" />
+    <None Update="tools\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
