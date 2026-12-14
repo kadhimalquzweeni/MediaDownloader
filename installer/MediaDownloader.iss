@@ -22,6 +22,7 @@ UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\MediaDownloader\Assets\Icons\mediainstaller.ico
 ChangesAssociations=no
 
 [Tasks]
