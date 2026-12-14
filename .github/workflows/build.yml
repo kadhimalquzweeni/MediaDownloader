@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    name: Build, test and publish
+    name: Build, test and package
     runs-on: windows-latest
 
     steps:
@@ -36,19 +36,81 @@ jobs:
       - name: Test
         run: dotnet test MediaDownloader.slnx --configuration Release --no-build
 
-      - name: Publish Windows x64 application
+      - name: Download and verify bundled tools
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: .github/scripts/Prepare-PackagedTools.ps1
+
+      - name: Publish self-contained Windows x64 application
         if: github.event_name != 'pull_request'
         run: dotnet publish MediaDownloader/MediaDownloader.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/MediaDownloader
 
-      - name: Upload Windows x64 build
+      - name: Verify packaged application contents
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          $requiredFiles = @(
+            "artifacts/MediaDownloader/Media Downloader.exe",
+            "artifacts/MediaDownloader/tools/yt-dlp.exe",
+            "artifacts/MediaDownloader/tools/ffmpeg.exe",
+            "artifacts/MediaDownloader/tools/THIRD-PARTY-NOTICES.txt",
+            "artifacts/MediaDownloader/tools/licenses/yt-dlp-LICENSE.txt",
+            "artifacts/MediaDownloader/tools/licenses/FFmpeg-GPLv3.txt"
+          )
+          foreach ($file in $requiredFiles) {
+            if (-not (Test-Path $file)) {
+              throw "Required release file is missing: $file"
+            }
+          }
+
+      - name: Set installer version
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq "tag") {
+            $version = $env:GITHUB_REF_NAME -replace '^v', ''
+          }
+          else {
+            $version = "0.0.$env:GITHUB_RUN_NUMBER"
+          }
+          "APP_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "Installer version: $version"
+
+      - name: Install Inno Setup
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+
+      - name: Compile Windows installer
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          $compiler = Join-Path \${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $compiler)) {
+            throw "Inno Setup compiler was not found at $compiler"
+          }
+          & $compiler "/DMyAppVersion=$env:APP_VERSION" "installer\MediaDownloader.iss"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Inno Setup compilation failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Upload Windows x64 application
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: Media-Downloader-win-x64
+          name: Media-Downloader-win-x64-portable
           path: artifacts/MediaDownloader/
           if-no-files-found: error
 
-      - name: Package Windows x64 release
+      - name: Upload Windows installer
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Media-Downloader-Setup
+          path: artifacts/Media Downloader Setup.exe
+          if-no-files-found: error
+
+      - name: Package portable ZIP release
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         run: Compress-Archive -Path "artifacts/MediaDownloader/*" -DestinationPath "artifacts/Media-Downloader-win-x64.zip" -Force
@@ -57,6 +119,8 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: Media Downloader ${{ github.ref_name }}
+          name: Media Downloader \${{ github.ref_name }}
           generate_release_notes: true
-          files: artifacts/Media-Downloader-win-x64.zip
+          files: |
+            artifacts/Media Downloader Setup.exe
+            artifacts/Media-Downloader-win-x64.zip
