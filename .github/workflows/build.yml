@@ -45,6 +45,19 @@ jobs:
         if: github.event_name != 'pull_request'
         run: dotnet publish MediaDownloader/MediaDownloader.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/MediaDownloader
 
+      - name: Copy bundled tools into publish directory
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          $sourceTools = "MediaDownloader/tools"
+          $publishTools = "artifacts/MediaDownloader/tools"
+          if (-not (Test-Path "$sourceTools/yt-dlp.exe") -or -not (Test-Path "$sourceTools/ffmpeg.exe")) {
+            throw "The prepared tools directory is missing one or more executables."
+          }
+          New-Item -ItemType Directory -Force -Path $publishTools | Out-Null
+          Copy-Item -Path "$sourceTools/*" -Destination $publishTools -Recurse -Force
+          Write-Host "Copied bundled tools and licence notices into publish output."
+
       - name: Verify packaged application contents
         if: github.event_name != 'pull_request'
         shell: pwsh
