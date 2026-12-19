@@ -98,12 +98,35 @@ public sealed class YtDlpDownloadService
         string? outputPath = null;
         var errorLines = new List<string>();
 
+        // yt-dlp writes progress-template output to its console stream, which can
+        // be stdout or stderr depending on the executable/version/options. Read
+        // the tagged progress records from both streams so the UI always receives
+        // percentage, speed and ETA updates.
+        void ProcessProgressLine(string line)
+        {
+            const string prefix = "MD_PROGRESS:";
+            if (!line.StartsWith(prefix, StringComparison.Ordinal))
+                return;
+
+            var values = line[prefix.Length..].Split('|');
+            if (values.Length < 3)
+                return;
+
+            var percentText = values[0].Replace("%", string.Empty, StringComparison.Ordinal).Trim();
+            double? percentage = double.TryParse(percentText, NumberStyles.Float,
+                CultureInfo.InvariantCulture, out var parsed) ? parsed : null;
+
+            progress?.Report(new DownloadProgress(percentage, Clean(values[1]), Clean(values[2])));
+        }
+
         var stdoutTask = Task.Run(async () =>
         {
             while (await process.StandardOutput.ReadLineAsync() is { } line)
             {
                 if (line.StartsWith("MD_FILE:", StringComparison.Ordinal))
                     outputPath = line["MD_FILE:".Length..].Trim();
+                else
+                    ProcessProgressLine(line);
             }
         }, CancellationToken.None);
 
@@ -112,20 +135,9 @@ public sealed class YtDlpDownloadService
             while (await process.StandardError.ReadLineAsync() is { } line)
             {
                 if (line.StartsWith("MD_PROGRESS:", StringComparison.Ordinal))
-                {
-                    var values = line["MD_PROGRESS:".Length..].Split('|');
-                    if (values.Length >= 3)
-                    {
-                        var percentText = values[0].Replace("%", string.Empty, StringComparison.Ordinal).Trim();
-                        double? percentage = double.TryParse(percentText, NumberStyles.Float,
-                            CultureInfo.InvariantCulture, out var parsed) ? parsed : null;
-                        progress?.Report(new DownloadProgress(percentage, Clean(values[1]), Clean(values[2])));
-                    }
-                }
+                    ProcessProgressLine(line);
                 else if (!string.IsNullOrWhiteSpace(line))
-                {
                     errorLines.Add(line);
-                }
             }
         }, CancellationToken.None);
 
