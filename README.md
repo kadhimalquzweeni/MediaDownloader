@@ -8,7 +8,8 @@ A Windows desktop application for downloading online video and audio, built with
 ## UI Preview
 <img width="1920" height="1016" alt="749655812-83e7cd12-09fd-453e-accc-bda68bf012a3-Edited" src="https://github.com/user-attachments/assets/37727fb5-0885-4ccb-b452-b609f66a002e" />
 <img width="1920" height="1016" alt="749655964-b48dc4db-1216-4695-93b9-8f54bb790ddf-Edited" src="https://github.com/user-attachments/assets/c2c65735-8228-422b-a49d-c6cf3f40109a" />
-<img width="1920" height="1016" alt="749655812-83e7cd12-09fd-453e-accc-bda68bf012a3-Edited" src="https://github.com/user-attachments/assets/2cdabfff-5a54-474d-8db2-3ca7f0a594a3" />
+<img width="1920" height="1016" alt="749656165-7aa10287-e48d-4999-97b1-84738249fab5-Edited" src="https://github.com/user-attachments/assets/6f04b37a-b8dd-4c1e-8e1e-dafed0732e06" />
+
 
 ## Features
 
