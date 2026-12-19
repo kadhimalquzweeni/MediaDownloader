@@ -64,6 +64,19 @@ public sealed class DownloadHistoryService
         }
     }
 
+    public async Task ClearAsync()
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            await SaveAsync([]);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
     private async Task SaveAsync(IReadOnlyList<DownloadHistoryEntry> entries)
     {
         var directory = Path.GetDirectoryName(_historyPath)!;
