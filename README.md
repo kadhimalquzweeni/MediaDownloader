@@ -6,16 +6,9 @@
 A Windows desktop application for downloading online video and audio, built with C#, WPF and .NET 10.
 
 ## UI Preview
-
-Screenshots will be added here.
-
-<!--
-Add screenshots after uploading them to the repository, for example:
-
-![Home](docs/screenshots/home.png)
-![Downloads](docs/screenshots/downloads.png)
-![History](docs/screenshots/history.png)
--->
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/83e7cd12-09fd-453e-accc-bda68bf012a3" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/b48dc4db-1216-4695-93b9-8f54bb790ddf" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/7aa10287-e48d-4999-97b1-84738249fab5" />
 
 ## Features
 
@@ -86,26 +79,6 @@ Per-user updates take precedence over the bundled versions. This allows updates 
 - **Downloads:** By default, files are saved under the current user's Videos folder in `MediaDownloader`. The destination can be changed in the application.
 - **Settings and history:** Stored in the current user's Local Application Data directory.
 - **History removal:** Removing an entry from history does not delete the downloaded file.
-
-## Development
-
-### Requirements
-
-- Visual Studio 2026.
-- .NET 10 SDK.
-- Windows 10 or later.
-
-### Build and run
-
-1. Clone the repository.
-2. Open `MediaDownloader.slnx` in Visual Studio.
-3. Restore NuGet packages.
-4. Build with **Ctrl+Shift+B**.
-5. Run with **F5**.
-
-To prepare the bundled tools for a local packaged build, run `.github/scripts/Prepare-PackagedTools.ps1` in PowerShell. Install Inno Setup 6 to compile `installer/MediaDownloader.iss`.
-
-The GitHub Actions workflow restores, builds and tests the solution, prepares the bundled tools, publishes the self-contained Windows x64 application and compiles the installer. Pushing a version tag beginning with `v` triggers the release workflow, which creates a GitHub Release with the installer and portable ZIP.
 
 ## Third-party software
 
