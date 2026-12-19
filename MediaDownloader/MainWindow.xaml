@@ -720,15 +720,26 @@
                                                         ToolTip="Remove this entry from history. The saved file will not be deleted.">
                                                     <Button.Template>
                                                         <ControlTemplate TargetType="{x:Type Button}">
-                                                            <ContentPresenter HorizontalAlignment="Center"
-                                                                              VerticalAlignment="Center"/>
+                                                            <Grid Background="Transparent">
+                                                                <Path Data="M 4,4 L 14,14 M 14,4 L 4,14"
+                                                                      Stroke="#F0F1F4"
+                                                                      StrokeThickness="1.8"
+                                                                      StrokeStartLineCap="Round"
+                                                                      StrokeEndLineCap="Round"
+                                                                      Width="18" Height="18"
+                                                                      HorizontalAlignment="Center"
+                                                                      VerticalAlignment="Center"/>
+                                                            </Grid>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter Property="Opacity" Value="0.65"/>
+                                                                </Trigger>
+                                                                <Trigger Property="IsPressed" Value="True">
+                                                                    <Setter Property="Opacity" Value="0.4"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
                                                         </ControlTemplate>
                                                     </Button.Template>
-                                                    <Image Width="16" Height="16"
-                                                           Stretch="Uniform"
-                                                           HorizontalAlignment="Center"
-                                                           VerticalAlignment="Center"
-                                                           Source="{svgc:SvgImage Source=/Assets/Icons/x.svg, AppName=MediaDownloader}"/>
                                                 </Button>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
