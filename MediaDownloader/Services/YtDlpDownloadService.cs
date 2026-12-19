@@ -102,6 +102,11 @@ public sealed class YtDlpDownloadService
         // be stdout or stderr depending on the executable/version/options. Read
         // the tagged progress records from both streams so the UI always receives
         // percentage, speed and ETA updates.
+        var progressLock = new object();
+        string lastKnownSpeed = "—";
+        double? smoothedEtaSeconds = null;
+        long lastEtaTimestamp = 0;
+
         void ProcessProgressLine(string line)
         {
             const string prefix = "MD_PROGRESS:";
@@ -116,7 +121,51 @@ public sealed class YtDlpDownloadService
             double? percentage = double.TryParse(percentText, NumberStyles.Float,
                 CultureInfo.InvariantCulture, out var parsed) ? parsed : null;
 
-            progress?.Report(new DownloadProgress(percentage, Clean(values[1]), Clean(values[2])));
+            lock (progressLock)
+            {
+                var now = Stopwatch.GetTimestamp();
+                var reportedSpeed = Clean(values[1]);
+                if (reportedSpeed != "—")
+                    lastKnownSpeed = reportedSpeed;
+
+                // yt-dlp occasionally reports NA while switching fragments or
+                // waiting for a response. Keep the last useful ETA and let it
+                // count down instead of flashing "unknown" in the UI.
+                if (TimeSpan.TryParse(values[2].Trim(), CultureInfo.InvariantCulture, out var reportedEta) &&
+                    reportedEta >= TimeSpan.Zero)
+                {
+                    var reportedSeconds = reportedEta.TotalSeconds;
+                    if (smoothedEtaSeconds is null || lastEtaTimestamp == 0)
+                    {
+                        smoothedEtaSeconds = reportedSeconds;
+                    }
+                    else
+                    {
+                        var elapsed = Stopwatch.GetElapsedTime(lastEtaTimestamp, now).TotalSeconds;
+                        var predictedSeconds = Math.Max(0, smoothedEtaSeconds.Value - elapsed);
+
+                        // Blend new estimates with the previous countdown. This
+                        // dampens large jumps caused by individual media fragments.
+                        const double smoothingFactor = 0.30;
+                        smoothedEtaSeconds = predictedSeconds +
+                            ((reportedSeconds - predictedSeconds) * smoothingFactor);
+                    }
+
+                    lastEtaTimestamp = now;
+                }
+                else if (smoothedEtaSeconds is not null && lastEtaTimestamp != 0)
+                {
+                    var elapsed = Stopwatch.GetElapsedTime(lastEtaTimestamp, now).TotalSeconds;
+                    smoothedEtaSeconds = Math.Max(0, smoothedEtaSeconds.Value - elapsed);
+                    lastEtaTimestamp = now;
+                }
+
+                var etaText = smoothedEtaSeconds is double seconds
+                    ? FormatEta(TimeSpan.FromSeconds(seconds))
+                    : "—";
+
+                progress?.Report(new DownloadProgress(percentage, lastKnownSpeed, etaText));
+            }
         }
 
         var stdoutTask = Task.Run(async () =>
@@ -241,6 +290,16 @@ public sealed class YtDlpDownloadService
         }
 
         return null;
+    }
+
+    private static string FormatEta(TimeSpan eta)
+    {
+        var totalSeconds = Math.Max(0, (long)Math.Ceiling(eta.TotalSeconds));
+        if (totalSeconds >= 86_400)
+            return eta.ToString(@"d\.hh\:mm\:ss", CultureInfo.InvariantCulture);
+        if (totalSeconds >= 3_600)
+            return TimeSpan.FromSeconds(totalSeconds).ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture);
+        return TimeSpan.FromSeconds(totalSeconds).ToString(@"mm\:ss", CultureInfo.InvariantCulture);
     }
 
     private static string Clean(string value) =>
