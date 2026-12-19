@@ -166,10 +166,31 @@ public sealed class YtDlpDownloadService
             throw new YtDlpException(
                 "yt-dlp completed but did not report the saved file path. Check the download log and output folder.");
 
-        var fullOutputPath = Path.GetFullPath(outputPath, request.OutputDirectory);
+        // yt-dlp can report a path that differs in its relative/absolute form from
+        // the path resolved by the application. Resolve it against the selected
+        // output directory, then fall back to the reported filename in that folder.
+        var reportedPath = outputPath.Trim().Trim('"');
+        var fullOutputPath = Path.GetFullPath(reportedPath, request.OutputDirectory);
+
+        if (!File.Exists(fullOutputPath))
+        {
+            var reportedFileName = Path.GetFileName(reportedPath);
+            if (!string.IsNullOrWhiteSpace(reportedFileName) && Directory.Exists(request.OutputDirectory))
+            {
+                var matchingFile = Directory
+                    .EnumerateFiles(request.OutputDirectory, "*", SearchOption.TopDirectoryOnly)
+                    .FirstOrDefault(path => string.Equals(
+                        Path.GetFileName(path), reportedFileName, StringComparison.OrdinalIgnoreCase));
+
+                if (matchingFile is not null)
+                    fullOutputPath = matchingFile;
+            }
+        }
+
         if (!File.Exists(fullOutputPath))
             throw new YtDlpException(
-                $"yt-dlp reported a completed download, but the file could not be found: {fullOutputPath}");
+                $"yt-dlp reported a completed download, but Media Downloader could not locate the file. " +
+                $"Reported path: {reportedPath}. Checked: {fullOutputPath}");
 
         progress?.Report(new DownloadProgress(100, "—", "00:00", fullOutputPath));
         return fullOutputPath;
