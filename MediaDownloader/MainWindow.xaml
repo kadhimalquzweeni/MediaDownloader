@@ -597,11 +597,18 @@
                             <Button Grid.Column="1" Click="ClearDownloadHistory_Click"
                                     Style="{StaticResource QuietButton}" VerticalAlignment="Center"
                                     ToolTip="Remove all entries from download history">
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Image Width="14" Height="14" Margin="0,0,8,0"
-                                           Source="{svgc:SvgImage Source=/Assets/Icons/trash.svg, AppName=MediaDownloader}"/>
-                                    <TextBlock Text="Clear history"/>
-                                </StackPanel>
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="22"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="22"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Image Width="14" Height="14" Stretch="Uniform"
+                                           Source="{svgc:SvgImage Source=/Assets/Icons/trash.svg, AppName=MediaDownloader}"
+                                           Grid.Column="0" HorizontalAlignment="Left"/>
+                                    <TextBlock Text="Clear history" Grid.Column="1"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
                             </Button>
                         </Grid>
                         <Border Grid.Row="1" Style="{StaticResource PanelCard}" Padding="20">
@@ -704,11 +711,18 @@
                                                         Padding="9,5"
                                                         HorizontalAlignment="Left"
                                                         ToolTip="Remove this entry from history. The saved file will not be deleted.">
-                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <Image Width="13" Height="13" Margin="0,0,6,0"
-                                                               Source="{svgc:SvgImage Source=/Assets/Icons/trash.svg, AppName=MediaDownloader}"/>
-                                                        <TextBlock Text="Remove" FontSize="11"/>
-                                                    </StackPanel>
+                                                    <Grid VerticalAlignment="Center">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="18"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="18"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Image Width="13" Height="13" Stretch="Uniform"
+                                                               Source="{svgc:SvgImage Source=/Assets/Icons/trash.svg, AppName=MediaDownloader}"
+                                                               Grid.Column="0" HorizontalAlignment="Left"/>
+                                                        <TextBlock Text="Remove" FontSize="11" Grid.Column="1"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Grid>
                                                 </Button>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
