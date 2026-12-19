@@ -707,16 +707,24 @@
                                             <DataTemplate>
                                                 <Button Click="RemoveHistoryEntry_Click"
                                                         Tag="{Binding}"
-                                                        Style="{StaticResource QuietButton}"
                                                         Width="30"
                                                         Height="30"
                                                         Padding="0"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
                                                         HorizontalAlignment="Center"
                                                         VerticalAlignment="Center"
                                                         HorizontalContentAlignment="Center"
                                                         VerticalContentAlignment="Center"
+                                                        Cursor="Hand"
                                                         ToolTip="Remove this entry from history. The saved file will not be deleted.">
-                                                    <Image Width="13" Height="13"
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="{x:Type Button}">
+                                                            <ContentPresenter HorizontalAlignment="Center"
+                                                                              VerticalAlignment="Center"/>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                    <Image Width="16" Height="16"
                                                            Stretch="Uniform"
                                                            HorizontalAlignment="Center"
                                                            VerticalAlignment="Center"
