@@ -584,13 +584,29 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-                        <StackPanel Margin="0,0,0,20">
-                            <TextBlock Text="Download history" Style="{StaticResource PageTitle}"/>
-                            <TextBlock Text="Previously completed downloads are kept here."
-                                       Style="{StaticResource PageDescription}"/>
-                        </StackPanel>
+                        <Grid Margin="0,0,0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Download history" Style="{StaticResource PageTitle}"/>
+                                <TextBlock Text="Previously completed downloads are kept here."
+                                           Style="{StaticResource PageDescription}"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Click="ClearDownloadHistory_Click"
+                                    Style="{StaticResource QuietButton}" VerticalAlignment="Center"
+                                    ToolTip="Remove all entries from download history">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Image Width="14" Height="14" Margin="0,0,8,0"
+                                           Source="{svgc:SvgImage Source=/Assets/Icons/trash.svg, AppName=MediaDownloader}"/>
+                                    <TextBlock Text="Clear history"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
                         <Border Grid.Row="1" Style="{StaticResource PanelCard}" Padding="20">
                             <DataGrid ItemsSource="{Binding DownloadHistory}"
+                                      SelectedItem="{Binding SelectedHistoryEntry, Mode=TwoWay}"
                                       AlternationCount="2"
                                       IsReadOnly="True"
                                       CanUserResizeRows="False"
@@ -675,6 +691,24 @@
                                                                TextDecorations="Underline"
                                                                TextTrimming="CharacterEllipsis"
                                                                VerticalAlignment="Center"/>
+                                                </Button>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Actions" Width="105">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Click="RemoveHistoryEntry_Click"
+                                                        Tag="{Binding}"
+                                                        Style="{StaticResource QuietButton}"
+                                                        Padding="9,5"
+                                                        HorizontalAlignment="Left"
+                                                        ToolTip="Remove this entry from history. The saved file will not be deleted.">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Image Width="13" Height="13" Margin="0,0,6,0"
+                                                               Source="{svgc:SvgImage Source=/Assets/Icons/trash.svg, AppName=MediaDownloader}"/>
+                                                        <TextBlock Text="Remove" FontSize="11"/>
+                                                    </StackPanel>
                                                 </Button>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
