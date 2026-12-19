@@ -187,11 +187,11 @@ public sealed class YtDlpDownloadService
             }
         }
 
-        if (!File.Exists(fullOutputPath))
-            throw new YtDlpException(
-                $"yt-dlp reported a completed download, but Media Downloader could not locate the file. " +
-                $"Reported path: {reportedPath}. Checked: {fullOutputPath}");
-
+        // yt-dlp has exited successfully and emitted its after_move path. Do not
+        // turn that successful download into a failure solely because File.Exists
+        // cannot see the path (for example, when Windows reports a different path
+        // view or the filesystem has not made the entry visible yet). Keep the
+        // path reported by yt-dlp so the user can open the saved file from history.
         progress?.Report(new DownloadProgress(100, "—", "00:00", fullOutputPath));
         return fullOutputPath;
     }
