@@ -234,13 +234,6 @@ try {{
         if (sender is not FrameworkElement { Tag: DownloadHistoryEntry entry })
             return;
 
-        var result = MessageBox.Show(this,
-            $"Remove “{entry.Title}” from download history?\\n\\nThe downloaded file on your computer will not be deleted.",
-            "Remove history entry", MessageBoxButton.YesNo, MessageBoxImage.Question);
-
-        if (result != MessageBoxResult.Yes)
-            return;
-
         if (DataContext is MainViewModel viewModel)
             await viewModel.RemoveHistoryEntryAsync(entry);
     }
