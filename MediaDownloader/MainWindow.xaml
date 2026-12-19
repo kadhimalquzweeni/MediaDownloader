@@ -709,7 +709,8 @@
                                                         Tag="{Binding}"
                                                         Style="{StaticResource QuietButton}"
                                                         Padding="9,5"
-                                                        HorizontalAlignment="Left"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
                                                         ToolTip="Remove this entry from history. The saved file will not be deleted.">
                                                     <Grid VerticalAlignment="Center">
                                                         <Grid.ColumnDefinitions>
