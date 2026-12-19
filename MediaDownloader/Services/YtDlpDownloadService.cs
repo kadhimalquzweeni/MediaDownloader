@@ -104,8 +104,10 @@ public sealed class YtDlpDownloadService
         // percentage, speed and ETA updates.
         var progressLock = new object();
         string lastKnownSpeed = "—";
+        double? smoothedPercentPerSecond = null;
         double? smoothedEtaSeconds = null;
         long lastEtaTimestamp = 0;
+        var progressSamples = new Queue<(long Timestamp, double Percentage)>();
 
         void ProcessProgressLine(string line)
         {
@@ -119,7 +121,7 @@ public sealed class YtDlpDownloadService
 
             var percentText = values[0].Replace("%", string.Empty, StringComparison.Ordinal).Trim();
             double? percentage = double.TryParse(percentText, NumberStyles.Float,
-                CultureInfo.InvariantCulture, out var parsed) ? parsed : null;
+                CultureInfo.InvariantCulture, out var parsed) ? Math.Clamp(parsed, 0, 100) : null;
 
             lock (progressLock)
             {
@@ -128,33 +130,80 @@ public sealed class YtDlpDownloadService
                 if (reportedSpeed != "—")
                     lastKnownSpeed = reportedSpeed;
 
-                // yt-dlp occasionally reports NA while switching fragments or
-                // waiting for a response. Keep the last useful ETA and let it
-                // count down instead of flashing "unknown" in the UI.
-                if (TimeSpan.TryParse(values[2].Trim(), CultureInfo.InvariantCulture, out var reportedEta) &&
-                    reportedEta >= TimeSpan.Zero)
+                if (percentage is double currentPercentage)
                 {
-                    var reportedSeconds = reportedEta.TotalSeconds;
-                    if (smoothedEtaSeconds is null || lastEtaTimestamp == 0)
+                    // Keep a rolling history of actual percentage movement.
+                    // A regression over this window is much less sensitive to
+                    // yt-dlp's per-fragment ETA fluctuations than its own ETA.
+                    if (progressSamples.Count > 0 &&
+                        currentPercentage + 0.05 < progressSamples.Last().Percentage)
                     {
-                        smoothedEtaSeconds = reportedSeconds;
-                    }
-                    else
-                    {
-                        var elapsed = Stopwatch.GetElapsedTime(lastEtaTimestamp, now).TotalSeconds;
-                        var predictedSeconds = Math.Max(0, smoothedEtaSeconds.Value - elapsed);
-
-                        // Blend new estimates with the previous countdown. This
-                        // dampens large jumps caused by individual media fragments.
-                        const double smoothingFactor = 0.30;
-                        smoothedEtaSeconds = predictedSeconds +
-                            ((reportedSeconds - predictedSeconds) * smoothingFactor);
+                        progressSamples.Clear();
+                        smoothedPercentPerSecond = null;
+                        smoothedEtaSeconds = null;
                     }
 
-                    lastEtaTimestamp = now;
+                    progressSamples.Enqueue((now, currentPercentage));
+                    var windowStart = now - (long)(Stopwatch.Frequency * 25);
+                    while (progressSamples.Count > 2 && progressSamples.Peek().Timestamp < windowStart)
+                        progressSamples.Dequeue();
+
+                    if (progressSamples.Count >= 2)
+                    {
+                        var first = progressSamples.Peek();
+                        var elapsed = Stopwatch.GetElapsedTime(first.Timestamp, now).TotalSeconds;
+                        if (elapsed >= 4)
+                        {
+                            // Least-squares slope across the rolling window.
+                            var meanTime = progressSamples.Average(sample =>
+                                Stopwatch.GetElapsedTime(first.Timestamp, sample.Timestamp).TotalSeconds);
+                            var meanPercent = progressSamples.Average(sample => sample.Percentage);
+                            var numerator = 0d;
+                            var denominator = 0d;
+
+                            foreach (var sample in progressSamples)
+                            {
+                                var time = Stopwatch.GetElapsedTime(first.Timestamp, sample.Timestamp).TotalSeconds;
+                                numerator += (time - meanTime) * (sample.Percentage - meanPercent);
+                                denominator += (time - meanTime) * (time - meanTime);
+                            }
+
+                            var measuredRate = denominator > 0 ? numerator / denominator : 0;
+                            if (measuredRate > 0.001)
+                            {
+                                // Smooth the measured rate so brief bursts do not
+                                // cause the displayed remaining time to swing.
+                                const double rateSmoothing = 0.20;
+                                smoothedPercentPerSecond = smoothedPercentPerSecond is double previousRate
+                                    ? previousRate + ((measuredRate - previousRate) * rateSmoothing)
+                                    : measuredRate;
+                            }
+                        }
+                    }
+
+                    if (smoothedPercentPerSecond is double rate && rate > 0)
+                    {
+                        var calculatedEta = Math.Max(0, (100 - currentPercentage) / rate);
+                        if (smoothedEtaSeconds is null || lastEtaTimestamp == 0)
+                        {
+                            smoothedEtaSeconds = calculatedEta;
+                        }
+                        else
+                        {
+                            var elapsed = Stopwatch.GetElapsedTime(lastEtaTimestamp, now).TotalSeconds;
+                            var predictedEta = Math.Max(0, smoothedEtaSeconds.Value - elapsed);
+                            const double etaSmoothing = 0.20;
+                            smoothedEtaSeconds = predictedEta +
+                                ((calculatedEta - predictedEta) * etaSmoothing);
+                        }
+
+                        lastEtaTimestamp = now;
+                    }
                 }
                 else if (smoothedEtaSeconds is not null && lastEtaTimestamp != 0)
                 {
+                    // Keep the last estimate counting down during short periods
+                    // where yt-dlp emits a progress line without a percentage.
                     var elapsed = Stopwatch.GetElapsedTime(lastEtaTimestamp, now).TotalSeconds;
                     smoothedEtaSeconds = Math.Max(0, smoothedEtaSeconds.Value - elapsed);
                     lastEtaTimestamp = now;
