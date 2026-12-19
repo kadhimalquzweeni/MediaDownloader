@@ -235,6 +235,7 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnMediaChanged(MediaMetadata? value) => EnqueueDownloadCommand.NotifyCanExecuteChanged();
     partial void OnSelectedFormatChanged(MediaFormat? value) => EnqueueDownloadCommand.NotifyCanExecuteChanged();
+    partial void OnIsBusyChanged(bool value) => EnqueueDownloadCommand.NotifyCanExecuteChanged();
     partial void OnOutputDirectoryChanged(string value)
     {
         if (!string.IsNullOrWhiteSpace(value))
