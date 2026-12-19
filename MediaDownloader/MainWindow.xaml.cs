@@ -229,6 +229,37 @@ try {{
         catch (Exception exception) { ShowHistoryActionError("delete the downloaded file", exception); }
     }
 
+    private async void RemoveHistoryEntry_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: DownloadHistoryEntry entry })
+            return;
+
+        var result = MessageBox.Show(this,
+            $"Remove “{entry.Title}” from download history?\\n\\nThe downloaded file on your computer will not be deleted.",
+            "Remove history entry", MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        if (DataContext is MainViewModel viewModel)
+            await viewModel.RemoveHistoryEntryAsync(entry);
+    }
+
+    private async void ClearDownloadHistory_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel viewModel || viewModel.DownloadHistory.Count == 0)
+            return;
+
+        var result = MessageBox.Show(this,
+            $"Clear all {viewModel.DownloadHistory.Count} download history entries?\\n\\nThis will not delete any downloaded files.",
+            "Clear download history", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        await viewModel.ClearHistoryAsync();
+    }
+
     private void OpenSavedFileLocation_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: string filePath } ||
